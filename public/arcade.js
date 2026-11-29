@@ -5,7 +5,7 @@ import {mountJigsaw} from './arcade-jigsaw.js?v=7';
 import {mountGuestGate} from './arcade-guest.js?v=1';
 import {mountFeaturedGames} from './arcade-featured.js?v=5';
 import {mountPinball} from './arcade-pinball.js?v=3';
-import {createCaseReader} from './arcade-cases.js?v=5';
+import {createCaseReader} from './arcade-cases.js?v=6';
 import {mountFaces} from './arcade-faces.js?v=10';
 import {allowArcadeVoice} from './arcade-voice.js?v=1';
 import {mountDraw} from './arcade-draw.js?v=5';
@@ -1245,7 +1245,7 @@ function rememberGame(id){
  try{const ids=recentGames(localStorage,recentKey,GAMES);localStorage.setItem(recentKey,JSON.stringify([id,...ids.filter(x=>x!==id)].slice(0,8)));}catch{}
 
 }
-import('./arcade-rolodex.js?v=8').then(({mountRolodex}) => {
+import('./arcade-rolodex.js?v=9').then(({mountRolodex}) => {
   mountRolodex({lobby, games:GAMES, coverMarkup, openMatchup:entry => caseReader.open(entry)});
 }).catch(error => {
   console.error('Unable to open the Arcade Rolodex', error);
