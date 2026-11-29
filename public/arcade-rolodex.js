@@ -24,7 +24,7 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
       <button type="button" class="rd-open">Open matchup</button>
       <span class="rd-counter" role="status" aria-live="polite" aria-atomic="true"></span>
     </div>
-    <div class="rd-options" role="group" aria-label="Game options"><button class="rd-music" type="button">Play music</button></div>`;
+    <div class="rd-options" role="group" aria-label="Game options"><button class="rd-music" type="button">Play Music</button></div>`;
   const get = selector => host.querySelector(selector);
   const stage = get('.rd-stage'), layer = get('.rd-cases');
   const title = get('.rd-caption h2'), tag = get('.rd-caption p');
@@ -359,7 +359,7 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
   stage.addEventListener('pointercancel',release);
   stage.addEventListener('lostpointercapture',release);
   const options = get('.rd-options');
-  for (const id of ['cabinet-pinball','choose-arcade-players','cabinet-fx']) {
+  for (const id of ['cabinet-pinball','choose-arcade-players']) {
     const control = document.getElementById(id);
     if (control) options.append(control);
   }
@@ -386,7 +386,7 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
     }
   }
   function showMusicState() {
-    musicButton.textContent = music.paused ? 'Play music' : 'Pause music';
+    musicButton.textContent = music.paused ? 'Play Music' : 'Pause Music';
   }
   music.addEventListener('play', showMusicState);
   music.addEventListener('pause', showMusicState);

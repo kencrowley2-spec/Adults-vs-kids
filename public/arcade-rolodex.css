@@ -145,14 +145,18 @@ body:has(#arcade-lobby:not([hidden]) #avk-rolodex) .arcade-tabs svg {width:21px;
 }
 #avk-rolodex .rd-open:disabled {opacity:.65}
 #avk-rolodex .rd-counter {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#avk-rolodex .rd-options {grid-area:options;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px;padding:0 5px 2px}
-#avk-rolodex .rd-options :is(button,a) {
-  display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
-  position:static;inset:auto;transform:none;min-height:36px;width:auto;height:auto;margin:0;padding:5px 8px;
-  border:0;border-radius:3px;background:transparent;box-shadow:none;color:#e7e3d9;text-shadow:0 1px 4px #000;
-  font:700 clamp(11px,2.8vw,13px)/1.2 Arial,sans-serif;letter-spacing:normal;
+#avk-rolodex .rd-options {
+  grid-area:options;justify-self:center;align-self:center;width:min(100%,26rem);
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,12px);
+  padding:8px clamp(8px,2.5vw,16px);
 }
-#avk-rolodex .rd-options :is(button,a):hover {color:var(--gold)}
+#avk-rolodex .rd-options :is(button,a) {
+  display:grid;place-items:center;text-align:center;text-decoration:none;
+  position:static;inset:auto;transform:none;min-width:0;min-height:44px;width:auto;height:auto;margin:0;padding:4px;
+  border:1px solid #5f5643;border-radius:8px;background:#191715;box-shadow:none;color:#fff9ec;text-shadow:none;
+  font:700 .875rem/1.2 Arial,Helvetica,sans-serif;letter-spacing:normal;text-wrap:balance;
+}
+#avk-rolodex .rd-options :is(button,a):hover {border-color:var(--gold);color:var(--gold)}
 #avk-rolodex .rd-options a:focus-visible {outline:3px solid var(--gold);outline-offset:2px}
 body:has(#arcade-lobby:not([hidden])) #arcade-more .arcade-roster-lineup {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;color:inherit}
 @media (min-aspect-ratio: 1/1) {
@@ -178,6 +182,5 @@ body:has(#arcade-lobby:not([hidden])) #arcade-more .arcade-roster-lineup {displa
   #avk-rolodex .rd-stage {top:42%;height:35%;width:76%}
   #avk-rolodex .rd-controls {padding:0 8px}
   #avk-rolodex .rd-caption {--title-size:24px}
-  #avk-rolodex .rd-options {align-self:start;gap:1px}
-  #avk-rolodex .rd-options :is(button,a) {padding:4px;font-size:11px}
+  #avk-rolodex .rd-options {align-self:start;gap:6px;padding:6px 8px}
 }

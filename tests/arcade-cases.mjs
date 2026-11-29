@@ -26,5 +26,5 @@ assert.equal(dialog.open,true);
 assert.equal(doc.getElementById('book-game-title').textContent,maze.name);
 doc.getElementById('book-play').click();doc.getElementById('book-play').click();
 assert.deepEqual(launched,['maze']);
-doc.getElementById('cabinet-fx').click();assert.equal(win.localStorage.getItem('avk:case-fx'),'off');
+assert.equal(doc.getElementById('cabinet-fx'),null);
 win.close();
