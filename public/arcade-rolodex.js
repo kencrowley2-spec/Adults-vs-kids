@@ -35,7 +35,7 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
   let autoChoice = null, autoMoving = false, autoVelocity = 0, resumeTimer = 0;
   let heldPointer = null, keyboardBrowsing = false;
   const savedPositions = decks.map(() => 0);
-  let active = 0, position = 0, selected = -1, width = 1, height = 1;
+  let active = 0, position = 0, selected = -1, width = 1, height = 1, coverWidth = 1;
   let destination = null, frame = 0, frameTime = 0, velocity = 0;
   let gesture = null, ignoreClick = false;
   // Speeds are measured in cartridges per millisecond, independent of refresh rate.
@@ -110,14 +110,14 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
   }
   function paint() {
     const count = entries().length, centered = indexAt(position);
-    // Five prominent cases follow the same shallow, overlapping orbit as the tee rack.
-    // The remaining games exchange places at the back, out of view.
-    const slots = Math.min(8, count);
-    const radius = width * .335;
-    const lift = Math.min(width * .24, height * .29, 155);
+    // Place each cover tangent to one drum. Leave a gap between neighboring
+    // edges even halfway through a turn, when both covers have equal depth.
+    const slots = Math.min(7, count);
+    const pitch = 2 * Math.PI / slots;
+    const radius = slots > 2 ? coverWidth * .55 / Math.tan(pitch / 2) : coverWidth * .55;
     cards[active].forEach((card, index) => {
       const offset = wrap(index - position + count/2, count) - count/2;
-      if (Math.abs(offset) >= slots/2) {
+      if (count > slots && Math.abs(offset) >= slots/2) {
         if (!card.hidden) {
           card.hidden = true;
           card.classList.remove('rd-front');
@@ -126,16 +126,14 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
         return;
       }
       if (card.hidden) card.hidden = false;
-      const angle = offset * 2 * Math.PI / slots;
-      const side = Math.sin(angle), depth = (Math.cos(angle) + 1) / 2;
-      const scale = .46 + .54 * depth * depth;
-      const x = side * radius;
-      const y = (depth - 1)*lift;
-      const yaw = -side * 32;
-      const z = depth * radius * 2;
-      card.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) scale(${scale.toFixed(4)}) perspective(800px) rotateY(${yaw.toFixed(2)}deg)`;
-      card.style.opacity = String(clamp((slots/2-Math.abs(offset)) * 2,0,1));
-      shades[active][index].style.opacity = (.64 * (1-depth)).toFixed(3);
+      const angle = offset * pitch;
+      const facing = Math.cos(angle);
+      const x = Math.sin(angle) * radius;
+      const z = (facing - 1) * radius;
+      const y = (facing - 1) * Math.min(height * .06, 18);
+      card.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(3)}px,${y.toFixed(3)}px,${z.toFixed(3)}px) rotateY(${angle}rad)`;
+      card.style.opacity = count > slots ? String(clamp((slots/2-Math.abs(offset))*2,0,1)) : '1';
+      shades[active][index].style.opacity = (.28 * (1-facing)).toFixed(3);
     });
     if (centered !== selected) {
       if (selected !== -1) {
@@ -362,6 +360,7 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
     if (!stage.clientWidth || !stage.clientHeight) return;
     width = stage.clientWidth;
     height = stage.clientHeight;
+    coverWidth = cards[active][indexAt(position)].offsetWidth;
     queuePaint();
   };
   width = stage.clientWidth || 1;
