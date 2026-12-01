@@ -11,6 +11,7 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
   host.querySelector('.rd-content').innerHTML = `
     <div class="rd-tabs" role="group" aria-label="Choose a game deck"></div>
     <div class="rd-stage" role="group" aria-roledescription="carousel" aria-label="Rotating game covers">
+      <div class="rd-rail" aria-hidden="true"></div>
       <div class="rd-cases"></div>
     </div>
     <div class="rd-controls">
@@ -34,7 +35,7 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
   let autoChoice = null, autoMoving = false, autoVelocity = 0, resumeTimer = 0;
   let heldPointer = null, keyboardBrowsing = false;
   const savedPositions = decks.map(() => 0);
-  let active = 0, position = 0, selected = -1, width = 1, height = 1, cardWidth = 0;
+  let active = 0, position = 0, selected = -1, width = 1, height = 1;
   let destination = null, frame = 0, frameTime = 0, velocity = 0;
   let gesture = null, ignoreClick = false;
   // Speeds are measured in cartridges per millisecond, independent of refresh rate.
@@ -114,8 +115,6 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
     const slots = Math.min(8, count);
     const radius = width * .335;
     const lift = Math.min(width * .24, height * .29, 155);
-    const middleX = radius * Math.sin(Math.PI/slots) ** 1.38;
-    const clearance = Math.max(0, cardWidth*.39-middleX);
     cards[active].forEach((card, index) => {
       const offset = wrap(index - position + count/2, count) - count/2;
       if (Math.abs(offset) >= slots/2) {
@@ -130,13 +129,11 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
       const angle = offset * 2 * Math.PI / slots;
       const side = Math.sin(angle), depth = (Math.cos(angle) + 1) / 2;
       const scale = .46 + .54 * depth * depth;
-      // Turn the two passing cases edgeward, then tuck them back into their resting fan.
-      const passing = Math.abs(offset)<1 ? Math.sign(offset)*Math.sin(Math.PI*offset)**2 : 0;
-      const x = Math.sign(side)*Math.abs(side)**1.38*radius + passing*clearance;
+      const x = side * radius;
       const y = (depth - 1)*lift;
-      const yaw = -side*42 - 5*depth - passing*18;
+      const yaw = -side * 32;
       const z = depth * radius * 2;
-      card.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) scale(${scale.toFixed(4)}) perspective(800px) rotateY(${yaw.toFixed(2)}deg) rotateX(-2deg)`;
+      card.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) scale(${scale.toFixed(4)}) perspective(800px) rotateY(${yaw.toFixed(2)}deg)`;
       card.style.opacity = String(clamp((slots/2-Math.abs(offset)) * 2,0,1));
       shades[active][index].style.opacity = (.64 * (1-depth)).toFixed(3);
     });
@@ -173,10 +170,7 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
     const dt = clamp(now-frameTime,1,34);
     frameTime = now;
     if (gesture?.dragged) {
-      const remaining = gesture.target-position;
-      const change = clamp(remaining * -Math.expm1(-dt/24),-maxSpeed*dt,maxSpeed*dt);
-      velocity = change/dt;
-      position = Math.abs(remaining) < .001 ? gesture.target : position+change;
+      position = gesture.target;
     } else if (destination !== null) {
       // Ease out from the displayed velocity without overshooting the destination.
       const offset = position-destination;
@@ -348,11 +342,13 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
       paint(); announce();
       return;
     }
-    // A swipe can rest between covers. Only an explicit arrow or side-card tap centers a game.
+    // Use the most recent finger speed so holding before release arrests momentum.
+    position = drag.target;
     const age = Math.max(0,event.timeStamp-drag.lastTime);
     const speed = drag.speed * Math.exp(-Math.max(0,age-32)/38);
-    const glide = reduced.matches ? 0 : clamp(speed*60,-.35,.35);
-    settle(position + clamp(drag.target-position+glide,-.75,.75));
+    velocity = clamp(speed,-maxSpeed,maxSpeed);
+    const glide = reduced.matches ? 0 : clamp(speed*150,-2.2,2.2);
+    settle(Math.round(position + glide));
   }
   stage.addEventListener('pointerup',release);
   stage.addEventListener('pointercancel',release);
@@ -366,7 +362,6 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
     if (!stage.clientWidth || !stage.clientHeight) return;
     width = stage.clientWidth;
     height = stage.clientHeight;
-    cardWidth = cards[active][indexAt(position)].offsetWidth;
     queuePaint();
   };
   width = stage.clientWidth || 1;
