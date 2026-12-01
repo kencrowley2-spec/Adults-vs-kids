@@ -20,7 +20,7 @@ body:has(#arcade-lobby:not([hidden]) #avk-rolodex) :is(.arcade-tabs a,.arcade-ta
 body:has(#arcade-lobby:not([hidden]) #avk-rolodex) .arcade-tabs svg {width:21px;height:21px}
 #avk-rolodex {
   --gold:#ffda45;
-  --room-art:url('/assets/arcade-room-portrait.webp');
+  --room-art:url('/assets/holographic-arcade-room.webp');
   position:relative; isolation:isolate; display:grid; flex:1;
   grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(290px,1fr) auto auto;
   grid-template-areas:"room" "controls" "options";
@@ -53,21 +53,20 @@ body:has(#arcade-lobby:not([hidden]) #avk-rolodex) .arcade-tabs svg {width:21px;
 #avk-rolodex .rd-heading {gap:6px;margin:clamp(6px,1.25dvh,16px) 0 0;padding:0 10px}
 #avk-rolodex .rd-heading img {width:clamp(46px,12vw,68px);height:auto;object-fit:contain}
 #avk-rolodex .rd-heading h1 {margin:0;color:#fffdf7;font:italic 900 clamp(22px,5.4vw,33px)/1 Arial,sans-serif;letter-spacing:-.065em}
-#avk-rolodex .rd-tabs {gap:clamp(18px,5vw,34px);margin:clamp(29px,5.2dvh,47px) 0 0}
+#avk-rolodex .rd-tabs {gap:2px;margin:clamp(29px,5.2dvh,47px) 0 0}
 #avk-rolodex .rd-tabs button {
-  position:relative;min-height:38px;padding:4px 4px;border:0;background:transparent;
+  position:relative;min-height:38px;padding:4px 18px;border:1px solid #77808b;border-radius:24px;background:linear-gradient(#29313b,#080b10 60%,#17202a);
   color:#f4f0e7;font-size:clamp(11px,2.8vw,14px);font-weight:800;letter-spacing:.065em;
   text-transform:uppercase;text-shadow:0 1px 4px #000,0 0 9px #000;
 }
-#avk-rolodex .rd-tabs [aria-pressed=true] {color:var(--gold)}
-#avk-rolodex .rd-tabs [aria-pressed=true]::after {content:"";position:absolute;left:22%;right:22%;bottom:6px;height:2px;background:currentColor}
+#avk-rolodex .rd-tabs [aria-pressed=true] {color:#fff2b0;border-color:#ffc65e;box-shadow:inset 0 0 8px #ff9a3477,0 0 6px #ffa82088}
 #avk-rolodex .rd-stage {
   grid-area:room;position:absolute;z-index:1;isolation:isolate;container-type:size;
-  top:45%;height:40%;width:88%;max-width:740px;left:50%;transform:translateX(-50%);
+  top:45%;height:40%;width:96%;max-width:820px;left:50%;transform:translateX(-50%);
   touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;
 }
 #avk-rolodex .rd-stage:active,#avk-rolodex .rd-stage:active .rd-case {cursor:grabbing}
-#avk-rolodex .rd-cases {--card-width:min(40cqw,70cqh,330px);position:absolute;inset:0;z-index:1;transform-style:preserve-3d}
+#avk-rolodex .rd-cases {--card-width:min(43cqw,76cqh,360px);position:absolute;inset:0;z-index:1;transform-style:preserve-3d}
 #avk-rolodex .rd-cases::before {
   content:''; position:absolute; left:50%; top:calc(52% + var(--card-width) * .66 + 2cqh);
   width:calc(var(--card-width) * 1.7);height:max(12px,8cqh); pointer-events:none;
@@ -89,18 +88,19 @@ body:has(#arcade-lobby:not([hidden]) #avk-rolodex) .arcade-tabs svg {width:21px;
 #avk-rolodex .rd-case::after {right:0;transform-origin:left;transform:translateX(100%) rotateY(90deg)}
 #avk-rolodex .rd-face {
   position:absolute; inset:0; display:block; overflow:hidden; container-type:inline-size; border-radius:inherit; transform:translateZ(.5px);
-  background:radial-gradient(circle at 6% 5%,#10110e .6%,#66695f .9%,transparent 1.3%),
-    radial-gradient(circle at 94% 5%,#10110e .6%,#66695f .9%,transparent 1.3%),
-    linear-gradient(125deg,#65685f 0%,#3e413b 9%,#242723 35%,#191b18 81%,#373a33);
-  box-shadow:inset 1px 2px 1px #a4a69c88,inset -2px -3px 2px #080908bd,0 5px 9px #05060465;
+  background:linear-gradient(126deg,#fff6cd,#b27726 13%,#101d31 33%,#9ae6ff 55%,#233348 61%,#f7bd52 85%,#fff5ce);
+  box-shadow:0 0 2px 1px #abdaff,0 5px 9px #0009;
 }
-#avk-rolodex .rd-face::before {
-  content:''; position:absolute; top:2.8%; height:3.4%; left:24%; right:24%; border-radius:2px;
-  background:repeating-linear-gradient(0deg,#161813 0 1px,#66685d 1.2px,#373a33 2.3px,transparent 3.2px);
-}
+#avk-rolodex .rd-front .rd-face {box-shadow:0 0 2px 1px #fff1ab,0 0 9px #ffab3799,0 6px 12px #0009}
 #avk-rolodex .rd-label {
-  position:absolute; inset:8.5% 3.7% 11%; display:flex; flex-direction:column; overflow:hidden;
-  border-radius:4% 4% 3% 3%; background:#111310; box-shadow:0 1px 1px #73756c,0 -1px 2px #0a0b09;
+  position:absolute;inset:2px;display:flex;flex-direction:column;overflow:hidden;
+  border-radius:inherit;background:#0b121a;
+}
+#avk-rolodex .rd-rail {
+  position:absolute;left:11%;right:11%;top:calc(52% + min(27cqw,48cqh,224px) - 15%);
+  height:19%;border-radius:50%;pointer-events:none;
+  border:2px solid #c0ebff;background:radial-gradient(ellipse,transparent 57%,#0091ff50 67%,#182536 72%);
+  box-shadow:0 2px 1px #172838,0 4px 1px #cc943a,0 0 7px #37aaff,inset 0 0 6px #47bdff;
 }
 #avk-rolodex .rd-art {
   display:grid; position:relative; inset:auto; flex:1; place-items:center; width:100%; height:auto; min-height:0;
@@ -110,13 +110,9 @@ body:has(#arcade-lobby:not([hidden]) #avk-rolodex) .arcade-tabs svg {width:21px;
   display:block; position:absolute; inset:0; width:100%; height:100%; max-width:none; max-height:none; object-fit:cover;
 }
 #avk-rolodex .rd-case-title {
-  display:block; padding:3.3% 3% 3.7%; flex:none; overflow:hidden; text-wrap:balance; color:#f7f3df;
-  background:linear-gradient(115deg,#2a2b24,#121310); font:800 6.1cqw/1.04 Arial,sans-serif; letter-spacing:-.025em;
-}
-#avk-rolodex .rd-contacts {
-  position:absolute; left:29%; right:29%; bottom:2.7%; height:4.6%; border-radius:1px;
-  background:linear-gradient(0deg,#16150c99,transparent 65%),repeating-linear-gradient(90deg,#8f7750 0 2px,#b59c67 2px 3px,#24251f 3px 5px);
-  box-shadow:0 -2px 2px #080907,inset 0 2px 1px #0009;
+  position:absolute;inset:auto 0 0;padding:15% 3% 4%;color:white;text-wrap:balance;
+  background:linear-gradient(transparent,#030910ed 72%);text-shadow:0 1px 3px #000;
+  font:italic 800 7.1cqw/1 Arial,sans-serif;letter-spacing:-.025em;
 }
 #avk-rolodex .rd-face::after {
   content:''; position:absolute; inset:0; pointer-events:none;
@@ -139,8 +135,8 @@ body:has(#arcade-lobby:not([hidden]) #avk-rolodex) .arcade-tabs svg {width:21px;
 #avk-rolodex .rd-caption p {margin:0 0 2px;color:#f4d888;font:700 clamp(10px,2.45vw,12px)/1.2 Arial,sans-serif;letter-spacing:.13em}
 #avk-rolodex .rd-caption h2 {margin:0;color:#fffdf8;font:800 min(var(--title-size),max(20px,100cqw / var(--title-ems,1)))/1.05 Arial,sans-serif;min-height:calc(var(--title-size) * 1.05);align-content:center;letter-spacing:-.05em;text-wrap:balance}
 #avk-rolodex .rd-open {
-  min-height:40px; margin-top:3px;padding:7px 20px;border:1px solid #f6de64;border-radius:5px;
-  background:linear-gradient(#ffe15b,#ffd329);box-shadow:0 2px 8px #0008;color:#171407;
+  min-height:40px; margin-top:3px;padding:7px 20px;border:1px solid #f6de64;border-radius:30px;
+  background:linear-gradient(#fff1a9,#ffca47 44%,#e8a117 72%,#ffcf57);box-shadow:0 2px 8px #0008;color:#171407;
   font-weight:800;font-size:clamp(14px,3.5vw,16px);
 }
 #avk-rolodex .rd-open:disabled {opacity:.65}
@@ -153,7 +149,7 @@ body:has(#arcade-lobby:not([hidden]) #avk-rolodex) .arcade-tabs svg {width:21px;
 #avk-rolodex .rd-options :is(button,a) {
   display:grid;place-items:center;text-align:center;text-decoration:none;
   position:static;inset:auto;transform:none;min-width:0;min-height:44px;width:auto;height:auto;margin:0;padding:4px;
-  border:1px solid #5f5643;border-radius:8px;background:#191715;box-shadow:none;color:#fff9ec;text-shadow:none;
+  border:1px solid #5f5643;border-radius:20px;background:linear-gradient(#333b47,#10141b 55%,#1b2028);box-shadow:none;color:#fff9ec;text-shadow:none;
   font:700 .875rem/1.2 Arial,Helvetica,sans-serif;letter-spacing:normal;text-wrap:balance;
 }
 #avk-rolodex .rd-options :is(button,a):hover {border-color:var(--gold);color:var(--gold)}
