@@ -66,30 +66,38 @@ body:has(#arcade-lobby:not([hidden]) #avk-rolodex) .arcade-tabs svg {width:21px;
   touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;
 }
 #avk-rolodex .rd-stage:active,#avk-rolodex .rd-stage:active .rd-case {cursor:grabbing}
-#avk-rolodex .rd-cases {--card-width:min(43cqw,76cqh,360px);position:absolute;inset:0;z-index:1;transform-style:preserve-3d}
+#avk-rolodex .rd-cases {--card-width:min(43cqw,76cqh,360px);position:absolute;inset:0;z-index:1;transform-style:preserve-3d;perspective:clamp(400px,150cqw,1050px);perspective-origin:50% 46%}
 #avk-rolodex .rd-cases::before {
   content:''; position:absolute; left:50%; top:calc(52% + var(--card-width) * .66 + 2cqh);
   width:calc(var(--card-width) * 1.7);height:max(12px,8cqh); pointer-events:none;
   transform:translate(-50%,-10%); background:radial-gradient(ellipse,#000b 0%,#0006 28%,transparent 70%);
 }
 #avk-rolodex .rd-case {
-  --thickness:clamp(8px,1.35cqw,14px); position:absolute; left:50%; top:52%; display:block;
+  --thickness:clamp(8px,2.5cqw,16px); position:absolute; left:50%; top:52%; display:block;
   width:var(--card-width); aspect-ratio:.77; padding:0; margin:0; border:0; border-radius:6% 6% 4% 4%;
   appearance:none; background:transparent; color:#f4f1e7; box-shadow:none; cursor:grab;
   transform-origin:center; transform-style:preserve-3d; will-change:transform;
 }
 #avk-rolodex .rd-case[hidden] {display:none}
-#avk-rolodex .rd-back {position:absolute;inset:0;border-radius:inherit;background:#191a18;transform:translateZ(calc(-1 * var(--thickness))) rotateY(180deg);backface-visibility:hidden}
+#avk-rolodex .rd-back {position:absolute;inset:0;border-radius:inherit;border:1px solid #a0aab2;background:linear-gradient(128deg,#52616e,#18242e 36%,#394550 77%,#697681);box-shadow:inset 0 0 0 2px #202932;transform:translateZ(calc(-1 * var(--thickness))) rotateY(180deg);backface-visibility:hidden}
 #avk-rolodex .rd-spine,#avk-rolodex .rd-case::after {
   content:''; position:absolute; top:5%; bottom:3%; width:var(--thickness); backface-visibility:hidden;
-  background:linear-gradient(90deg,#292b28,#51554c 22%,#262824 38%,#121310 48%,#4a4d45 65%,#30332c);
+  background:linear-gradient(90deg,#d3dfeb,#70828f 14%,#202c36 32%,#627381 64%,#c6d4de 85%,#f0d7a2);
 }
 #avk-rolodex .rd-spine {left:0;transform-origin:right;transform:translateX(-100%) rotateY(-90deg)}
 #avk-rolodex .rd-case::after {right:0;transform-origin:left;transform:translateX(100%) rotateY(90deg)}
+/* The return edges meet the glass at z=0 and the rear shell at -thickness. */
+#avk-rolodex .rd-back::before,#avk-rolodex .rd-back::after {
+  content:'';position:absolute;left:5%;right:5%;height:var(--thickness);
+  background:linear-gradient(#d2dce3,#33404c 30%,#758694 78%,#d7b878);
+}
+#avk-rolodex .rd-back {transform-style:preserve-3d}
+#avk-rolodex .rd-back::before {top:0;transform-origin:top;transform:rotateX(-90deg)}
+#avk-rolodex .rd-back::after {bottom:0;transform-origin:bottom;transform:rotateX(90deg)}
 #avk-rolodex .rd-face {
-  position:absolute; inset:0; display:block; overflow:hidden; container-type:inline-size; border-radius:inherit; transform:translateZ(.5px);
+  position:absolute; inset:0; display:block; overflow:hidden; container-type:inline-size; border-radius:inherit; transform:translateZ(.5px);backface-visibility:hidden;
   background:linear-gradient(126deg,#fff6cd,#b27726 13%,#101d31 33%,#9ae6ff 55%,#233348 61%,#f7bd52 85%,#fff5ce);
-  box-shadow:0 0 2px 1px #abdaff,0 5px 9px #0009;
+  transition:box-shadow 240ms ease;box-shadow:0 0 2px 1px #abdaff,0 5px 9px #0009;
 }
 #avk-rolodex .rd-front .rd-face {box-shadow:0 0 2px 1px #fff1ab,0 0 9px #ffab3799,0 6px 12px #0009}
 #avk-rolodex .rd-label {
