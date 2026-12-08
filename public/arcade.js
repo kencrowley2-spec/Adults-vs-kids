@@ -16,8 +16,8 @@ import {mountFrog,frogCourses,frogRoundWinner} from './arcade-frog.js?v=3';
 import {mountTreasure,treasurePlan} from './arcade-treasure.js?v=1';
 import {mountBlocks} from './arcade-blocks.js?v=1';
 import {mountBasketball} from './arcade-basketball.js?v=1';
-import {coverMarkup,recentGames,BROWSE_SHELVES} from './arcade-library.js?v=31';
-import {GAMES, ANIMALS, TRIVIA, PICTURES, CHALLENGES} from './arcade-data.js?v=43';
+import {coverMarkup,recentGames,BROWSE_SHELVES} from './arcade-library.js?v=32';
+import {GAMES, ANIMALS, TRIVIA, PICTURES, CHALLENGES} from './arcade-data.js?v=44';
 import {shuffle, roundWinner, awardRound, lineWinner} from './arcade-core.js';
 
 import {MAZE_BOARDS, MAZE_DIRECTIONS, mazeBoard, mazeWalls} from './arcade-maze.js?v=1';
@@ -529,6 +529,7 @@ async function openGame(id){
   if(clubEntry&&id!=='jigsaw'){clubIntroPending=true;try{await clubReveal(chosen.name)}finally{clubIntroPending=false}}
 
   if(id==='neighborhood'){window.location.assign('/defend-your-neighborhood');return;}
+  if(id==='house-rules'){rememberGame(id);window.location.assign('/games/house-rules/index.html');return;}
   if(id==='ghostline')return openGhostline();
   if(id==='hexgl'){rememberGame(id);window.location.assign('/games/hexgl/index.html');return;}
   if(id==='flex')return openFlex();
@@ -550,7 +551,7 @@ async function startSeries(){
   if(!arcadeAccountId){guestGate.prompt('series');return;}
 
   clearTimers();
-  series={games:shuffle(GAMES.filter(g=>!g.comingSoon&&!g.premium&&g.id!=='lava'&&g.id!=='draw'&&g.id!=='faces'&&g.id!=='ghostline'&&g.id!=='hexgl'&&g.id!=='flex'&&g.id!=='jigsaw')).slice(0,3),index:0,winners:[],first:0};
+  series={games:shuffle(GAMES.filter(g=>!g.comingSoon&&!g.premium&&g.id!=='house-rules'&&g.id!=='lava'&&g.id!=='draw'&&g.id!=='faces'&&g.id!=='ghostline'&&g.id!=='hexgl'&&g.id!=='flex'&&g.id!=='jigsaw')).slice(0,3),index:0,winners:[],first:0};
   startRecording('series',series.games.map(g=>g.id));
   wins=[0,0]; round=1; attempt=0; starter=0; turn=0; champion=-1; results=[]; used={};
   game=series.games[0]; lobby.hidden=true; arena.hidden=false;
@@ -1245,7 +1246,7 @@ function rememberGame(id){
  try{const ids=recentGames(localStorage,recentKey,GAMES);localStorage.setItem(recentKey,JSON.stringify([id,...ids.filter(x=>x!==id)].slice(0,8)));}catch{}
 
 }
-import('./arcade-rolodex.js?v=12').then(({mountRolodex}) => {
+import('./arcade-rolodex.js?v=13').then(({mountRolodex}) => {
   mountRolodex({lobby, games:GAMES, coverMarkup, openMatchup:entry => caseReader.open(entry)});
 }).catch(error => {
   console.error('Unable to open the Arcade Rolodex', error);

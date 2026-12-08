@@ -1,4 +1,4 @@
-const spotlightIds = ['ghostline', 'claw', 'lava', 'faces', 'mole', 'memory', 'draw', 'maze', 'flex'];
+const spotlightIds = ['ghostline', 'house-rules', 'claw', 'lava', 'faces', 'mole', 'memory', 'draw', 'maze', 'flex'];
 const wrap = (value, size) => ((value % size) + size) % size;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
