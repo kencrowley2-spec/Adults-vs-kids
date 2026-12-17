@@ -34,7 +34,7 @@ const player=`<dialog id="pi-player" aria-labelledby="pi-title">
 // Start with the public guest template so all match controls and game IDs
 // remain identical. Keep the status elements used by shared game listeners.
 export function piArcadeResponse(template:string){
-  const html=template.replace('</head><body>',head+'</head><body data-pi-arcade>'+player)
+  const html=template
     .replace('class="rd-options" role="group" aria-label="Game options">','class="rd-options" role="group" aria-label="Game options"><button type="button" id="pi-open">Pi sign-in</button>')
     .replace(/<section class="arcade-roster-lineup"[\s\S]*?<\/section>/,'')
     .replace('<nav aria-label="More Arcade Rolodex destinations">','<nav aria-label="More Arcade Rolodex destinations"><button type="button" id="pi-menu">Pi player <span>→</span></button>')
@@ -43,6 +43,7 @@ export function piArcadeResponse(template:string){
     .replaceAll('href="/arcade-privacy.html"','href="/family/arcade/privacy.html"')
     .replaceAll('href="/arcade-terms.html"','href="/family/arcade/terms.html"')
     .replace(/<dialog id="arcade-voice"[\s\S]*?<\/dialog>/,'')
+    .replace('</head><body>',head+'</head><body data-pi-arcade>'+player)
     .replace('Enable JavaScript to spin the game covers, or .','Enable JavaScript to spin the game covers.');
   return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Referrer-Policy':'strict-origin-when-cross-origin'}});
 }

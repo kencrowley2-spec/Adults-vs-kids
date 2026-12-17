@@ -15,6 +15,8 @@ const get=handler('app/family/arcade/route.ts',{GAMES,piArcadeResponse,isPiArcad
 for(const req of [new Request(address+'?pi=1'),new Request(address,{headers:{referer:'https://adultsvskidsarca1780.pinet.com/'}}),new Request(address,{headers:{'user-agent':'PiBrowser/1.0'}})]){
  const html=await (await get(req)).text();
  assert.equal(hits,0);
+ assert.equal(html.split('/family/arcade/privacy.html').length,3);
+ assert.equal(html.split('/family/arcade/terms.html').length,3);
  for(const item of ['id="pi-sdk"','id="pi-player"','id="arcade-menu-random"','id="arcade-save-retry"','id="pi-open"','Back','data-account-id=""','data-draw-cloud="false"','id="memberDialog"','All 19 games','/family/arcade/privacy.html','/family/arcade/terms.html'])assert.ok(html.includes(item),item);
  for(const item of ['/signup','/login','/club-checkout','href="/family"','/family#','/website','/family/leaderboard','$2.99','arcade-voice-title'])assert.ok(!html.includes(item),item);
 }
