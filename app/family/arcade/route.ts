@@ -47,7 +47,7 @@ export async function GET(request:Request){
 <a href="/club-checkout?plan=year">Yearly · ${membership.annual}</a>
 </div>
 <form method="dialog"><button type="submit" data-voice-return autofocus>Return to Game</button></form>
-</dialog>${castAvailable?`<script src="/cast/memory-sender.js" data-receiver="${castId}"></script>`:''}<script src="/arcade.js?v=141" type="module"></script></body></html>`;
+</dialog>${castAvailable?`<script src="/cast/memory-sender.js" data-receiver="${castId}"></script>`:''}<script src="/arcade.js?v=142" type="module"></script></body></html>`;
  if(piMode)return piArcadeResponse(html);
  // A PiNet frame may omit its referrer. Its parent origin is still available in Chromium.
  const framed=html.replace('<head>',`<head><script>if(window.top!==window&&location.ancestorOrigins?.[0]==='https://adultsvskidsarca1780.pinet.com'){const url=new URL(location.href);url.searchParams.set('pi','1');location.replace(url.href)}</script>`);

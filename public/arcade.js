@@ -17,7 +17,7 @@ import {mountTreasure,treasurePlan} from './arcade-treasure.js?v=1';
 import {mountBlocks} from './arcade-blocks.js?v=1';
 import {mountBasketball} from './arcade-basketball.js?v=1';
 import {coverMarkup,recentGames,BROWSE_SHELVES} from './arcade-library.js?v=31';
-import {mountPiArcade} from './arcade-pi.js?v=1';
+import {mountPiArcade} from './arcade-pi.js?v=2';
 import {GAMES as catalog, ANIMALS, TRIVIA, PICTURES, CHALLENGES} from './arcade-data.js?v=43';
 import {shuffle, roundWinner, awardRound, lineWinner} from './arcade-core.js';
 

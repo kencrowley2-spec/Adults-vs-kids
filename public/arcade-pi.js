@@ -10,7 +10,7 @@ export function mountPiArcade(){
   function refresh(){
     const active=signedIn();
     label.textContent=active?'Signed in as @'+user+' · Scores stay on this device.':
-      (used>=2?'Guest rounds complete.':'Guest play · '+(2-used)+' free rounds left.')+' An adult can sign in with Pi for more games.';
+      (used>=2?'Guest rounds complete.':'Guest play · '+(2-used)+(used===1?' free round left.':' free rounds left.'))+' An adult can sign in with Pi for more games.';
     open.textContent=active?'Pi player':'Pi sign-in';
     action.textContent=active?'End Arcade session':'Sign in with Pi';
     byId('pi-series').hidden=!active;
