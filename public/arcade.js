@@ -17,7 +17,8 @@ import {mountTreasure,treasurePlan} from './arcade-treasure.js?v=1';
 import {mountBlocks} from './arcade-blocks.js?v=1';
 import {mountBasketball} from './arcade-basketball.js?v=1';
 import {coverMarkup,recentGames,BROWSE_SHELVES} from './arcade-library.js?v=31';
-import {GAMES, ANIMALS, TRIVIA, PICTURES, CHALLENGES} from './arcade-data.js?v=43';
+import {mountPiArcade} from './arcade-pi.js?v=1';
+import {GAMES as catalog, ANIMALS, TRIVIA, PICTURES, CHALLENGES} from './arcade-data.js?v=43';
 import {shuffle, roundWinner, awardRound, lineWinner} from './arcade-core.js';
 
 import {MAZE_BOARDS, MAZE_DIRECTIONS, mazeBoard, mazeWalls} from './arcade-maze.js?v=1';
@@ -30,9 +31,11 @@ const lobby=$('arcade-lobby'), arena=$('arcade-game'), stage=$('game-stage');
 let game, wins=[0,0], round=1, attempt=0, starter=0, turn=0, results=[], champion=-1;
 let series=null,recording=null;
 let kidsOnly=false;
+const piPlay=document.body.hasAttribute('data-pi-arcade')?mountPiArcade():null;
+const GAMES=piPlay?catalog.filter(entry=>entry.id!=='hexgl'&&entry.id!=='neighborhood'):catalog;
 const arcadeAccountId=$('arcade-game').getAttribute('data-account-id');
 if(arcadeAccountId)import('./arcade-import-bests.js?v=1').then(m=>m.importDeviceBests(arcadeAccountId)).catch(()=>{});
-const guestGate=mountGuestGate({signedIn:!!arcadeAccountId});
+const guestGate=piPlay||mountGuestGate({signedIn:!!arcadeAccountId});
 const resultRecorder=options=>arcadeAccountId?createResultRecorder(options):{capture:()=>{},drain:()=>{}};
 const recorder=resultRecorder({
  accountId:arcadeAccountId,
@@ -478,7 +481,7 @@ function openFaces(){
  rememberGame('faces');arena.hidden=true;lobby.hidden=true;
  const adultsOnly=selectedPlayers[1].length===0&&selectedPlayers[0].length>=2;
  const faceNames=adultsOnly?[selectedPlayers[0].filter((_,i)=>i%2===0).join(' & '),selectedPlayers[0].filter((_,i)=>i%2===1).join(' & ')]:selectedPlayers.map((list,i)=>list.join(' & ')||names[i]);
- mountFaces({allowVoice:allowArcadeVoice,beforeRematch:()=>{if(!guestGate.allow('faces'))return false;dispatchArcadeAnalytics(new CustomEvent('avk:game-start',{detail:{game:'faces',id:matchId}}));return true;},players:faceNames,onExit:()=>{arena.hidden=true;lobby.hidden=false;game=null;document.querySelector('[data-game="faces"]')?.focus();},onComplete:result=>{
+ mountFaces({allowVoice:piPlay?()=>false:allowArcadeVoice,beforeRematch:()=>{if(!guestGate.allow('faces'))return false;dispatchArcadeAnalytics(new CustomEvent('avk:game-start',{detail:{game:'faces',id:matchId}}));return true;},players:faceNames,onExit:()=>{arena.hidden=true;lobby.hidden=false;game=null;document.querySelector('[data-game="faces"]')?.focus();},onComplete:result=>{
   captureHeadToHead(matchId,'faces',result.winner,!adultsOnly);
   if(result.correct)recordFeatured('faces',result.questions);
   dispatchArcadeAnalytics(new CustomEvent('avk:game-complete',{detail:{game:'faces',winner:result.winner,id:matchId}}));
@@ -489,7 +492,7 @@ function openDraw(){
  clearTimers();
  let matchId=crypto.randomUUID();rememberGame('draw');arena.hidden=true;lobby.hidden=true;
  dispatchArcadeAnalytics(new CustomEvent('avk:game-start',{detail:{game:'draw',id:matchId}}));
- mountDraw({allowVoice:allowArcadeVoice,signedIn:!!arcadeAccountId,cloudVision:$('arcade-game').dataset.drawCloud==='true',beforeRematch:()=>{if(!guestGate.allow('draw'))return false;dispatchArcadeAnalytics(new CustomEvent('avk:game-start',{detail:{game:'draw',id:matchId}}));return true;},players:selectedPlayers.map((list,i)=>list.join(' & ')||names[i]),onExit:()=>{arena.hidden=true;lobby.hidden=false;game=null;document.querySelector('[data-game="draw"]')?.focus();},onComplete:result=>{
+ mountDraw({allowVoice:piPlay?()=>false:allowArcadeVoice,signedIn:!!arcadeAccountId,cloudVision:$('arcade-game').dataset.drawCloud==='true',beforeRematch:()=>{if(!guestGate.allow('draw'))return false;dispatchArcadeAnalytics(new CustomEvent('avk:game-start',{detail:{game:'draw',id:matchId}}));return true;},players:selectedPlayers.map((list,i)=>list.join(' & ')||names[i]),onExit:()=>{arena.hidden=true;lobby.hidden=false;game=null;document.querySelector('[data-game="draw"]')?.focus();},onComplete:result=>{
   if(kidsOnly||result.winner===null)capturePlay(matchId,'draw');else drawRecorder.capture({id:matchId,mode:'single',gameIds:['draw'],roundWinners:[result.winner]});
   dispatchArcadeAnalytics(new CustomEvent('avk:game-complete',{detail:{game:'draw',winner:result.winner,scores:result.scores,id:matchId}}));
   matchId=crypto.randomUUID();
@@ -547,7 +550,7 @@ async function openGame(id){
 }
 async function startSeries(){
   if(clubIntroPending)return;
-  if(!arcadeAccountId){guestGate.prompt('series');return;}
+  if(!arcadeAccountId&&!piPlay?.signedIn()){guestGate.prompt('series');return;}
 
   clearTimers();
   series={games:shuffle(GAMES.filter(g=>!g.comingSoon&&!g.premium&&g.id!=='lava'&&g.id!=='draw'&&g.id!=='faces'&&g.id!=='ghostline'&&g.id!=='hexgl'&&g.id!=='flex'&&g.id!=='jigsaw')).slice(0,3),index:0,winners:[],first:0};
@@ -1313,4 +1316,4 @@ mountPinball({onStart:id=>dispatchArcadeAnalytics(new CustomEvent('avk:game-star
 
 // Upright display shows every game at once; no rotating cover hides a game.
 
-function dispatchArcadeAnalytics(event){if(!window.avkAnalyticsListening)(window.avkPendingGameEvents||=[]).push(event);window.dispatchEvent(event);}
+function dispatchArcadeAnalytics(event){if(piPlay)return;if(!window.avkAnalyticsListening)(window.avkPendingGameEvents||=[]).push(event);window.dispatchEvent(event);}
