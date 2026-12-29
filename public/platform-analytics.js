@@ -8,6 +8,7 @@
   const body=JSON.stringify({...landing,id,type,path:location.pathname,detail,referrer});
   queue=queue.then(async()=>{for(let attempt=0;attempt<2;attempt++){try{const r=await fetch('/api/analytics',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json'},body});if(r.ok||r.status<500)return;}catch{}}}).catch(()=>{});
  };
+ window.addEventListener('avk:round',e=>{if(['recommendation','daily_start','round_start','round_complete'].includes(e.detail))send('tool_start','Family board: '+e.detail)});
  send('page_view');
  window.avkAnalyticsReady=queue;
  window.addEventListener('avk:game-start',e=>send('game_start',e.detail.game,e.detail.id));
