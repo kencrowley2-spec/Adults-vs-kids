@@ -44,8 +44,10 @@
  }
  settings.onclick=choose;if(consent==='granted')start();else if(consent==='unset')choose();
  document.addEventListener('click',e=>{
-  if(!configured||consent!=='granted'||!id||!window.gtag)return;const a=e.target.closest('a[href]');if(!a)return;
+  if(!configured||consent!=='granted'||!id||!window.gtag)return;if(page.pathname==='/downloads'&&e.target.closest('button[id^="pdfCheckout"]'))window.gtag('event','pdf_checkout_click',{send_to:id,page_location:page.href});
+  const a=e.target.closest('a[href]');if(!a)return;
   let host;try{host=new URL(a.href).hostname;}catch{return;}
+  if(host===location.hostname&&new URL(a.href).pathname==='/downloads')window.gtag('event','printables_click',{send_to:id,page_location:page.href});
   if(/(^|\.)amazon\.[a-z.]+$/i.test(host)||host==='link.amazon'||host==='amzn.to')window.gtag('event','paperback_outbound',{send_to:id,destination:'amazon',page_location:page.href});
  });
 })();

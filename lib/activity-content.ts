@@ -3,9 +3,9 @@ export type Guide = {slug:string;title:string;description:string;intro:string;se
 export const guides:Guide[] = [
   {
     "slug": "games-to-play-with-kids-at-home",
-    "title": "25 Fun Family Games to Play at Home",
-    "description": "Choose 25 family games with supplies, simple rules, suggested ages and short rounds: drawing, guessing, memory, sock toss and shared-device play.",
-    "intro": "Pick one game for the time and supplies you have. These 25 activities give parents a part in the play, with suggested ages 4–12, short turns and ways to help younger children. Age ranges are starting points; adjust to your players.",
+    "title": "25 Games to Play With Kids at Home (Ages 4–12)",
+    "description": "Find a game for a rainy afternoon or a quick break before dinner. Pick by age, time and supplies, with no-prep options and a plan for 9-year-olds.",
+    "intro": "Playing with a 9-year-old? Start with a drawing duel, then challenge their memory. Put six objects on a tray, give them 20 seconds to study it, then hide one while they look away. Swap roles after each guess. First to three wins. These 25 activities give parents a part in the play, with suggested ages 4–12, short turns and ways to help younger children. Age ranges are starting points; adjust to your players.",
     "sections": [
       {
         "title": "1. Drawing duel",
@@ -148,6 +148,7 @@ export const guides:Guide[] = [
     "description": "Plan a simple family game night with a 25-minute schedule, fair teams, drawing challenges, shared-device games, and a playful closing celebration.",
     "intro": "The best family game night is one you can actually repeat. Start with a short plan, a few familiar supplies, and room for everyone to choose something. You can turn an ordinary weeknight into three friendly rounds without making it a big production. Plan 30 minutes for ages 4–12 with adults: five minutes to choose teams and gather paper, crayons and a shared device, twenty minutes for two games and five minutes to celebrate. Follow the complete game plan below. Suggested ages are starting points rather than formal ratings.",
     "sections": [
+      {"title":"A 15-minute game night with no referee","text":"Spend two minutes choosing a shared drawing prompt. Draw for three minutes, then trade papers. Each person has three minutes to turn the drawing into an invention. Take two minutes each to pitch the result. In the last three minutes, give every invention a name and vote on which one would make the school run easier. Break a tie by combining the inventions."},
       {
         "title": "A repeatable 25-minute game night",
         "text": "Follow the complete 25-minute schedule below: choose teams, play Whack-a-Mole, complete one Memory Match board, draw a paper mascot and celebrate. To make it a 30-minute evening, add five extra minutes of practice before scoring. If you only have ten minutes, choose one event instead. Set out paper, crayons and a small score sheet beforehand so preparation does not take over the evening."
@@ -363,11 +364,12 @@ export const guides:Guide[] = [
     ]
   },
   {
-    "slug": "indoor-family-activities",
+    "slug": "indoor-family-activities", 
     "title": "Indoor Family Activities for Rainy Days",
     "description": "Plan a rainy afternoon with quiet, creative and active indoor family activities for ages 4–12. Includes supplies, instructions and a 30-minute plan.",
     "intro": "A rainy day does not need a full-day entertainment plan. Choose one tabletop activity, one gentle movement game and a quiet closer. These activities use ordinary supplies and can be shortened to fit the energy in the room.",
     "sections": [
+      {"title":"Quiet apartment game · The sound detective","text":"Seat the detective facing away. Make three sounds in a row with things already nearby, such as turning a page, tapping a spoon and zipping a bag. The detective names the sounds in order. Give one point per match, then swap. For younger players, show the objects first. For a harder round, slip in one silent action and ask which object was missing."},
       {
         "title": "A 30-minute rainy-day plan",
         "text": "Suggested ages 4–12 with adults · 30 minutes · Materials: paper, crayons, rolled socks, a basket and a timer. Minutes 0–5: choose two activities, name teams and clear the floor. Minutes 5–15: create a folded-paper creature. Minutes 15–25: take five sock throws each, then swap positions for a rematch. Minutes 25–30: tell a one-sentence story and put supplies away. Shorten or remove timed scoring when anyone needs a calmer activity."
