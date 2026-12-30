@@ -43,6 +43,10 @@
   document.body.append(panel);
  }
  settings.onclick=choose;if(consent==='granted')start();else if(consent==='unset')choose();
+ window.addEventListener('avk:wheel',e=>{
+  if(page.pathname==='/'&&configured&&consent==='granted'&&id&&window.gtag&&['wheel_spin','wheel_choice','wheel_timer_start','wheel_score'].includes(e.detail))
+   window.gtag('event',e.detail,{send_to:id,page_location:page.href});
+ });
  document.addEventListener('click',e=>{
   if(!configured||consent!=='granted'||!id||!window.gtag)return;if(page.pathname==='/downloads'&&e.target.closest('button[id^="pdfCheckout"]'))window.gtag('event','pdf_checkout_click',{send_to:id,page_location:page.href});
   const a=e.target.closest('a[href]');if(!a)return;

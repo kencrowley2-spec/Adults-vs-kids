@@ -32,6 +32,21 @@ function render(n){
  faces.forEach((face,i)=>{const dist=Math.abs((i-n%16+24)%16-8);face.style.filter='brightness('+Math.max(.16,1.04-dist*dist*.077)+')'})
 }
 render(0);
+const measure=name=>window.dispatchEvent(new CustomEvent('avk:wheel',{detail:name}));
+function openRound(target){
+ busy=false;host.disabled=false;$('spin').disabled=false;$('pickTitle').textContent=tasks[target][1];$('rulesText').textContent=tasks[target][3];hasHeard=false;reset();dialog.showModal();dialog.scrollTop=0;callControls();if(mic&&sound)explain()
+}
+document.querySelectorAll('#wheel-guide button[data-challenge]').forEach(button=>{
+ const i=Number(button.dataset.challenge);
+ if(!tasks[i]||button.textContent!=='Play '+tasks[i][1])return;
+ button.hidden=false;
+ button.onclick=()=>{
+  if(busy||drag||dialog.open)return;
+  stopIntro();unlock();previous=i;
+  if(mic&&sound){prepareCall(i);warmUp()}
+  openRound(i);measure('wheel_choice');
+ };
+});
 function spin(speed=0){
  if(busy||drag)return;stopIntro();host.disabled=true;unlock();busy=true;greet(true);$('spin').disabled=true;
  let target;do{target=Math.floor(Math.random()*16)}while(target===previous);previous=target;if(mic&&sound){prepareCall(target);warmUp()}
@@ -40,7 +55,7 @@ function spin(speed=0){
  const f=ms?Math.max(0,Math.min(1,(now-start)/ms)):1;
  render(from+(to-from)*(1-(1-f)**3));if(f<1)return requestAnimationFrame(frame);
  render(target);tick(1150,.32);
- setTimeout(()=>{busy=false;host.disabled=false;$('spin').disabled=false;$('pickTitle').textContent=tasks[target][1];$('rulesText').textContent=tasks[target][3];hasHeard=false;reset();dialog.showModal();dialog.scrollTop=0;callControls();if(mic&&sound)explain()},reduce.matches?0:550)
+ setTimeout(()=>{openRound(target);measure('wheel_spin')},reduce.matches?0:550)
  }
  requestAnimationFrame(frame)
 }
@@ -168,7 +183,7 @@ begin.onclick=async()=>{
  if(stamp!==id||!dialog.open||document.hidden)return;
  lastSecond=resume?Math.ceil(remaining/1000):0;
  end=performance.now()+(resume?remaining:3000);
- screen(resume?'running':'lead');dialog.scrollTop=0;
+ if(!resume)measure('wheel_timer_start');screen(resume?'running':'lead');dialog.scrollTop=0;
  interval=setInterval(update,32);update()
 };
 const results={a:'Adults win! +1',k:'Kids win! +1',t:'A tie! No points this round.',b:'Team win! +1 each'};
@@ -176,7 +191,7 @@ function isMember(){return document.querySelector('[data-family-dashboard]')?.ge
 $('winners').onclick=event=>{
  const winner=event.target.closest('[data-result]')?.dataset.result;
  if(phase!=='finished'||!Object.hasOwn(results,winner))return;
- unlock();record.push(winner);screen('scored');
+ unlock();record.push(winner);measure('wheel_score');screen('scored');
  $('verdict').textContent=results[winner];
  const third=record.length===3,member=isMember();
  $('guestActions').hidden=$('guestMessage').hidden=member;

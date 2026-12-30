@@ -165,3 +165,12 @@
  #picked #roundActions{gap:6px}
  #show #picked #roundActions button{font-size:14px}
 }
+
+#wheel-guide{margin:2rem auto;padding:clamp(16px,4vw,48px);max-width:900px;background:#111;color:white;font:17px/1.55 system-ui;text-align:left;border-radius:20px;box-sizing:border-box}
+#wheel-guide h2,#wheel-guide h3,#wheel-guide a{color:#ffda33}
+#wheel-guide a{text-decoration:underline}
+#wheel-guide .rounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:10px;align-items:start}
+#wheel-guide details{background:#222;border-radius:10px;padding:0 14px}
+#wheel-guide summary,#wheel-guide button{cursor:pointer;font:bold 17px/1.4 system-ui;padding:14px 0}
+#wheel-guide button{background:#ffd000;color:black;border:0;border-radius:8px;padding:12px;margin-bottom:16px}
+#show :focus-visible{outline:3px solid white;outline-offset:3px;box-shadow:0 0 0 6px #165ac4}
