@@ -1,10 +1,10 @@
 import {memoryFace, memorySymbols} from './cast/memory-faces.js';
 import {mountGhostline} from './ghostline.js?v=10';
 import {mountFlex} from './arcade-flex.js?v=3';
-import {mountJigsaw} from './arcade-jigsaw.js?v=7';
+
 import {mountGuestGate} from './arcade-guest.js?v=1';
-import {mountFeaturedGames} from './arcade-featured.js?v=5';
-import {mountPinball} from './arcade-pinball.js?v=3';
+import {mountFeaturedGames} from './arcade-featured.js?v=6';
+
 import {createCaseReader} from './arcade-cases.js?v=6';
 import {mountFaces} from './arcade-faces.js?v=10';
 import {allowArcadeVoice} from './arcade-voice.js?v=1';
@@ -12,17 +12,13 @@ import {mountDraw} from './arcade-draw.js?v=5';
 import {mountLava} from './arcade-lava.js?v=10';
 import {mountClaw,clawPrizes,clawFireworks} from './arcade-claw.js?v=5';
 import {mountMole,molePlan,createMoleAudio} from './arcade-mole.js?v=5';
-import {mountFrog,frogCourses,frogRoundWinner} from './arcade-frog.js?v=3';
-import {mountTreasure,treasurePlan} from './arcade-treasure.js?v=1';
-import {mountBlocks} from './arcade-blocks.js?v=1';
-import {mountBasketball} from './arcade-basketball.js?v=1';
-import {coverMarkup,recentGames,BROWSE_SHELVES} from './arcade-library.js?v=31';
+
+import {coverMarkup,recentGames,BROWSE_SHELVES} from './arcade-library.js?v=32';
 import {mountPiArcade} from './arcade-pi.js?v=2';
-import {GAMES as catalog, ANIMALS, TRIVIA, PICTURES, CHALLENGES} from './arcade-data.js?v=43';
+import {GAMES as catalog} from './arcade-data.js?v=44';
 import {shuffle, roundWinner, awardRound, lineWinner} from './arcade-core.js';
 
 import {MAZE_BOARDS, MAZE_DIRECTIONS, mazeBoard, mazeWalls} from './arcade-maze.js?v=1';
-import {codeClues, rpsWinner, GOLF_COURSES, golfStep} from './arcade-new-core.js?v=5';
 
 import {createResultRecorder} from './arcade-results.js?v=2';
 
@@ -507,37 +503,19 @@ async function clubReveal(title){
 
  await window.avkChallengeIntro({players,game:title});
 }
-function openJigsaw(){
- clearTimers();
- rememberGame('jigsaw');
- let matchId;
- mountJigsaw({
-  beforeStart:()=>guestGate.allow('jigsaw'),
-  onStart:()=>{
-   matchId=crypto.randomUUID();
-   dispatchArcadeAnalytics(new CustomEvent('avk:game-start',{detail:{game:'jigsaw',id:matchId}}));
-  },
-  onSnap:complete=>{chime('jigsaw-lock');if(complete)chime('win',.07);},
-  onComplete:()=>{
-   capturePlay(matchId,'jigsaw');
-   dispatchArcadeAnalytics(new CustomEvent('avk:game-complete',{detail:{game:'jigsaw',id:matchId}}));
-  },
-  onExit:()=>{(document.querySelector('[data-game="jigsaw"]')||$('arcade-rotation-next'))?.focus();}
- });
-}
+
 async function openGame(id){
   if(clubIntroPending)return;
   const chosen=GAMES.find(g=>g.id===id);if(!chosen||chosen.comingSoon)return;
-  if(id!=='hexgl'&&id!=='jigsaw'&&!guestGate.allow(id))return;
-  if(clubEntry&&id!=='jigsaw'){clubIntroPending=true;try{await clubReveal(chosen.name)}finally{clubIntroPending=false}}
+  if(!guestGate.allow(id))return;
+  if(clubEntry){clubIntroPending=true;try{await clubReveal(chosen.name)}finally{clubIntroPending=false}}
 
-  if(id==='neighborhood'){window.location.assign('/defend-your-neighborhood');return;}
   if(id==='ghostline')return openGhostline();
-  if(id==='hexgl'){rememberGame(id);window.location.assign('/games/hexgl/index.html');return;}
+
   if(id==='flex')return openFlex();
   if(id==='faces')return openFaces();
   if(id==='draw')return openDraw();
-  if(id==='jigsaw')return openJigsaw();
+
   if(id==='lava')return openLava();
   if(GAMES.find(g=>g.id===id)?.comingSoon)return;
 
@@ -654,22 +632,15 @@ try{
 }catch{}
 function beginRound(replayMaze=false){
   liveProgress=[null,null];competitionCue='';competitionPhase='play';
-  results=[]; if(game.id==='claw'){game.clawPoints=[0,0];game.clawLayout=clawPrizes(1+Math.floor(Math.random()*2147483645));} if(game.id==='mole'){game.molePoints=[0,0];game.molePlan=molePlan(1+Math.floor(Math.random()*2147483645));} if(game.id==='treasure'){game.treasurePoints=[0,0];game.treasurePlan=[treasurePlan(),treasurePlan()];} if(game.id==='blocks'){game.blockPoints=[0,0];game.blockSeed=1+Math.floor(Math.random()*2147483645);} if(game.id==='basketball')game.basketballPoints=[0,0]; if(game.id==='code')game.safePoints=[0,0]; turn=starter; scoreboard(); status('');
+  results=[]; if(game.id==='claw'){game.clawPoints=[0,0];game.clawLayout=clawPrizes(1+Math.floor(Math.random()*2147483645));} if(game.id==='mole'){game.molePoints=[0,0];game.molePlan=molePlan(1+Math.floor(Math.random()*2147483645));} turn=starter; scoreboard(); status('');
   if(game.id==='memory') return memory();
-  if(game.id==='tic') return handoff(turn,`${teamName(turn)} makes the first move. ${teamName(0)} use X; ${teamName(1)} use O.`,tic);
-  if(game.id==='rps')return handoff(turn,'Keep your move secret. The other team should look away until you pass the device.',rockPaperScissors);
-  if(game.id==='basketball')return teamReady(starter);
+
   if(game.id==='maze'&&!replayMaze){
     game.maze=mazeBoard(nextMazeIndex);
     nextMazeIndex=(nextMazeIndex+1)%MAZE_BOARDS.length;
     try{localStorage.setItem(mazeRotationKey,String(nextMazeIndex));}catch{}
   }
-  if(game.id==='code'){game.codes=[0,1].map(()=>Array.from({length:3},()=>1+Math.floor(Math.random()*4)));}
-  if(game.id==='golf')game.course=shuffle(GOLF_COURSES).slice(0,3);
-  if(game.id==='challenge') game.challenge=pick('challenge',CHALLENGES,1)[0];
-  if(game.id==='trivia') game.questions=pick('trivia',TRIVIA,10);
-  if(game.id==='frog')game.frogCourses=frogCourses();
-  if(game.id==='picture') game.pictures=pick('picture',PICTURES,6);
+
   teamReady(starter);
 }
 function teamReady(team,previous=''){
@@ -677,15 +648,13 @@ function teamReady(team,previous=''){
   let detail=`Your turn starts after the countdown. ${game.description}`;
   if(game.id==='maze')detail=`${game.maze.name} · Board ${game.maze.index+1} of ${MAZE_BOARDS.length}. You have 45 seconds to reach the flag.`;
   if(game.id==='mole')detail='20 seconds. One mole hit earns one point. Same pattern for both teams. Pass the device now!';
-  if(game.id==='challenge') detail=`Pick ONE player per team. Same challenge, same 20 seconds. ${game.challenge[0]}: ${game.challenge[1]} The other team counts. You can play seated.`;
-  handoff(team,(previous?previous+' ':'')+detail,()=>({claw:clawMachine,mole:whackAMole,blocks,basketball,spot, trivia:quiz,frog:frogHop,treasure:treasureShuffle,picture:quiz,number:quiz,challenge,maze:mazeDash,code:codeBreaker,golf:miniGolf}[game.id])());
+
+  handoff(team,(previous?previous+' ':'')+detail,()=>({claw:clawMachine,mole:whackAMole,maze:mazeDash}[game.id])());
 }
 function finishRound(winner,detail){
   if(game.id==='claw'&&!series)return finishClawMatch(winner,detail);
   if(game.id==='mole'&&!series)return finishMoleMatch(winner,detail);
-  if(game.id==='treasure'&&!series)return finishTreasureMatch(winner,detail);
-  if(game.id==='blocks'&&!series)return finishBlockMatch(winner,detail);
-  if(game.id==='basketball'&&!series)return finishBasketballMatch(winner,detail);
+
   if(recording&&winner!==null&&!recording.complete)recording.roundWinners.push(winner);
   if(series)return finishSeriesGame(winner,detail);
   const awarded=game.id==='frog'?(()=>{const next=[...wins];if(winner!==null)next[winner]++;return {wins:next,champion:next.findIndex(v=>v>=2)};})():awardRound(wins,winner); wins=awarded.wins; champion=awarded.champion; scoreboard();
@@ -719,42 +688,12 @@ function finishTurn(result){
     teamReady(1-turn,previous);
   }else{
     const lower=['golf'].includes(game.id); const timeBreak=['spot','picture','number','maze'].includes(game.id);
-    const winner=game.id==='frog'?frogRoundWinner(results[0],results[1]):roundWinner(results[0],results[1],lower,timeBreak);
+    const winner=roundWinner(results[0],results[1],lower,timeBreak);
     const detail=names.map((n,i)=>`${n}: ${results[i].label}`).join(' · ');
     finishRound(winner,detail);
   }
 }
-function finishBasketballMatch(winner,detail){
- if(winner!==null){wins[winner]=1;champion=winner;if(recording)recording.roundWinners.push(winner);}saveCompleted();
- scoreboard();
- screen(`<div class="result"><span class="giant-icon">${winner===null?'🤝':'🏆'}</span><p class="eyebrow">BASKETBALL SHOWDOWN</p><h3>${winner===null?'It’s a tie!':`${teamLabel(winner)} win!`}</h3><p>${escapePlayer(detail)}</p><div class="final-score">${results[0].score} <span>–</span> ${results[1].score}</div><p>30 seconds each. Every basket counts for two.</p></div>`);
- button(winner===null?'Play again →':'Rematch →',()=>openGame('basketball'));
- button('Return to Arcade Rolodex',()=>$('arcade-return').click(),stage,'text-button');
- react(winner===null?'turn':'win',winner===null?'Even score!':`${teamName(winner)} win!`);
- status(winner===null?'Tie game. Share a high five and play again!':`${teamName(winner)} win the basketball showdown!`);focusFirst();
-}
-function finishBlockMatch(winner,detail){
- if(winner!==null){wins[winner]=1;champion=winner;if(recording)recording.roundWinners.push(winner);}saveCompleted();
- scoreboard();
- screen(`<div class="result"><span class="giant-icon">${winner===null?'🤝':'🏆'}</span><p class="eyebrow">BLOCK SHOWDOWN · MATCH COMPLETE</p><h3>${winner===null?'It’s a tie!':`${teamLabel(winner)} win!`}</h3><p>${escapePlayer(detail)}</p><div class="final-score">${results[0].score} <span>–</span> ${results[1].score}</div><p>One round. 60 seconds each. Every placed piece earns one point.</p></div>`);
- button('Rematch →',()=>openGame('blocks'));button('Return to Arcade Rolodex',()=>$('arcade-return').click(),stage,'text-button');
- react(winner===null?'turn':'win',winner===null?'Even score!':`${teamName(winner)} win!`);
- status(winner===null?'Tie game! Share a high five.':`${teamName(winner)} win Block Showdown!`);focusFirst();
-}
-function blocks(){
- screen('<div class="block-cabinet"><canvas id="block-board" tabindex="0" role="application" aria-label="Block puzzle. Drag pieces onto the grid. Or tap a piece then its top-left grid square. Keyboard: 1, 2, 3 select a piece; arrows move; Enter places it."></canvas><p class="block-help">Drag & drop · Green = fits · Full lines clear<br>Or tap a piece, then an empty square.</p></div>');
- timed=true;
- mountBlocks({canvas:$('block-board'),team:teamName(turn),later,sound:chime,onStatus:status,effects:effectsOn,seed:game.blockSeed,
-  onScore:points=>{game.blockPoints[turn]=points;scoreboard();competitionUpdate({score:points});},
-  onEnd:result=>{timed=false;chime('buzzer');finishTurn(result);}});
-}
-function basketball(){
- screen(`<div class="basketball-cabinet"><canvas id="basketball-court" tabindex="0" role="application" aria-label="Basketball court. Flick upward from the ball to shoot. Keyboard: arrows adjust aim and power, Space or Enter shoots."></canvas><div class="basketball-accessible" role="status" aria-live="polite"><span id="basketball-points">${teamLabel(turn)}: 0 points</span></div></div>`);
- timed=true;
- mountBasketball({canvas:$('basketball-court'),team:teamName(turn),later,sound:chime,onStatus:status,
-  onScore:points=>{game.basketballPoints[turn]=points;scoreboard();competitionUpdate({score:points});$('basketball-points').textContent=`${teamName(turn)}: ${points} points`;},
-  onEnd:result=>{timed=false;chime('buzzer');finishTurn(result);}});
-}
+
 function startClock(seconds,onEnd,onTick){
   const deadline=performance.now()+seconds*1000; timed=true;
   const tick=()=>{const left=Math.max(0,deadline-performance.now()); if(onTick?.(left)===false)return; const el=$('game-clock'); if(el)el.textContent=`${Math.ceil(left/1000)}s`; if(left<=0){onEnd();}else later(tick,100);}; tick(); return deadline;
@@ -853,166 +792,7 @@ function memory(playoff=false){
   function hidePreview(){if(!preview)return;if(document.hidden){later(hidePreview,250);return;}preview=false;locked=false;runningSince=performance.now();draw();$('memory-action').replaceChildren();status(`${teamName(turn)}: find a pair.`);tickClock();}
   later(hidePreview,playoff?2000:5000);
 }
-function tic(){
-  let board=Array(9).fill(null),locked=false;
-  screen('<p class="turn-strip" id="turn-strip"></p><div class="tic-grid" id="tic-board"></div><div id="tic-action"></div>');
-  function draw(){
-    $('turn-strip').textContent=`${teamName(turn)} play ${turn===0?'X':'O'}`;
-    const holder=$('tic-board');holder.replaceChildren();
-    board.forEach((v,i)=>{const b=button(v===null?'':v===0?'X':'O',()=>move(i),holder,`tic-cell ${v===1?'kids-mark':''}`);b.disabled=locked||v!==null;b.setAttribute('aria-label',`Square ${i+1}, ${v===null?'empty':v===0?teamName(0)+' X':teamName(1)+' O'}`);});
-  }
-  function move(i){
-    if(locked||board[i]!==null)return; board[i]=turn; const winner=lineWinner(board);
-    if(winner!==null||board.every(v=>v!==null)){locked=true;draw();later(()=>finishRound(winner,winner===null?'Full board. Nobody connected three.':`${teamName(winner)} connected three!`),500);return;}
-    locked=true;draw();react('tap','Nice move!');later(()=>{turn=1-turn;locked=false;scoreboard();draw();status(`${teamName(turn)}: choose a square.`);},300);status('Next team…');
-  }
-  draw();ticStarterVoice($('tic-action'),false);status(`${teamName(turn)}: choose a square.`);
-}
-// Small answer pictures help younger players connect the spoken choice to its tile.
-function triviaAnswerIcon(value){
- const picture=PICTURES.find(([,label])=>label.toLowerCase()===value.toLowerCase());if(picture)return picture[0];
- if(/^\d+$/.test(value))return '🔢';
- const icons={'Earth':'🌍','Mars':'🔴','Venus':'🪐','Saturn':'🪐','Butterflies':'🦋','Butterfly':'🦋','Beetles':'🪲','Bees':'🐝','Spiders':'🕷️','Spider':'🕷️','Ant':'🐜','Worm':'🪱','Ice':'🧊','Steam':'♨️','Sand':'🏖️','Cloud':'☁️','Clouds':'☁️','Triangle':'🔺','Square':'🟩','Circle':'⚪','Rectangle':'▰','Pentagon':'⬠','Hexagon':'⬡','Octagon':'🛑','Green':'🟢','Orange':'🟠','Purple':'🟣','Pink':'🩷','Red':'🔴','Blue':'🔵','Yellow':'🟡','Shark':'🦈','Trout':'🐟','Bear':'🐻','Potato':'🥔','Lettuce':'🥬','Honey':'🍯','Milk':'🥛','Flour':'🌾','Butter':'🧈','The Sun':'☀️','Sirius':'⭐','Polaris':'⭐','Vega':'⭐','Water':'💧','Sunlight':'☀️','Sound':'🔊','Piano':'🎹','Drum':'🥁','Flute':'🪈','Violin':'🎻','Summer':'☀️','Winter':'❄️','Autumn':'🍂','Spring again':'🌷','Robin':'🐦','Eagle':'🦅','Sparrow':'🐦','Pacific':'🌊','Atlantic':'🌊','Indian':'🌊','Arctic':'🧊','Snail':'🐌','Mouse':'🐭','Duck':'🦆','Broccoli':'🥦','Celery':'🥬','Spinach':'🥬','Thursday':'📅','Tuesday':'📅','Friday':'📅','Sunday':'📅','Basketball':'🏀','Soccer':'⚽','Tennis':'🎾','Baseball':'⚾','Gills':'🐟','Wings':'🪽','Fur':'🐻','Paws':'🐾','Thermometer':'🌡️','Ruler':'📏','Compass':'🧭','Scale':'⚖️','Hippo':'🦛','South':'⬇️','East':'➡️','West':'⬅️','Up':'⬆️','Puppy':'🐶','Kitten':'🐱','Calf':'🐮','Cub':'🐻','Roots':'🌱','Flower':'🌸','Leaves':'🍃','Fruit':'🍎','January':'📅','June':'📅','March':'📅','December':'📅','Hearing':'👂','Taste':'👅','Sight':'👁️','Smell':'👃','Clock':'🕒','Globe':'🌐','Magnet':'🧲','Oak tree':'🌳','Daisy':'🌼','Grass':'🌱','Tulip':'🌷','Constellation':'✨','Continent':'🌍','Volcano':'🌋','Island':'🏝️','Kangaroo':'🦘','Wolf':'🐺','Light':'💡','A bicycle':'🚲','A walking person':'🚶','Cheese':'🧀','Bread':'🍞','Rice':'🍚','Pasta':'🍝','Rain':'🌧️','Lava':'🌋','Smoke':'💨','Owl':'🦉','Timer':'⏱️'};
- return icons[value]||'💬';
-}
-function quiz(){
-  const count=game.id==='trivia'||game.id==='number'?5:3;
-  const seconds=game.id==='trivia'?45:30;
-  let index=0,points=0,settled=false,locked=false;
-  const started=performance.now();
-  screen('<div class="turn-strip"><span id="question-progress"></span><strong id="game-clock"></strong></div><div id="quiz-body"></div>');
-  function finish(){if(settled)return;settled=true;finishTurn({score:points,elapsed:(performance.now()-started)/1000,label:`${points}/${count} correct in ${((performance.now()-started)/1000).toFixed(1)}s`});}
-  const deadline=startClock(seconds,finish);
-  function nextQuestion(){
-    if(settled)return; stopTriviaVoice(); locked=false;
-    $('question-progress').textContent=`${teamName(turn)} · ${index+1} / ${count} · ${points} correct`;
-    const body=$('quiz-body');body.replaceChildren(); const offset=turn===starter?0:count;
-    let answer,choices,prompt;
-    if(game.id==='trivia') {const q=game.questions[offset+index];[prompt,answer]=q;choices=shuffle(q.slice(1));}
-    if(game.id==='number'){
-      const a=2+Math.floor(Math.random()*18),b=1+Math.floor(Math.random()*10),add=Math.random()<0.5;
-      answer=String(add?a+b:Math.max(a,b)-Math.min(a,b)); prompt=add?`${a} + ${b} = ?`:`${Math.max(a,b)} − ${Math.min(a,b)} = ?`;
-      const value=Number(answer);choices=shuffle([answer,String(value+1),String(value+3),String(value===0?2:value-1)]);
-    }
-    if(game.id==='picture'){
-      const [symbol,label]=game.pictures[offset+index];answer=label;prompt='What’s behind the tiles?';
-      choices=shuffle([label,...shuffle(PICTURES.filter(p=>p[1]!==label)).slice(0,3).map(p=>p[1])]);
-      const h=document.createElement('h3');h.textContent=prompt;body.appendChild(h);
-      const mystery=document.createElement('div');mystery.className='mystery';
-      const art=document.createElement('span');art.textContent=symbol;art.setAttribute('aria-hidden','true');mystery.appendChild(art);
-      const cover=document.createElement('div');cover.className='picture-cover';cover.setAttribute('aria-hidden','true');
-      for(let i=0;i<9;i++){const tile=document.createElement('i');cover.appendChild(tile);}
-      mystery.appendChild(cover);mystery.setAttribute('role','img');mystery.setAttribute('aria-label','A covered mystery picture is revealing. A text clue appears after four seconds.');body.appendChild(mystery);
-      const order=shuffle([...cover.children]);order[0].classList.add('uncovered');const qi=index;
-      order.slice(1).forEach((tile,i)=>later(()=>{if(!settled&&!locked&&index===qi)tile.classList.add('uncovered');},(i+1)*750));
-      const hint=document.createElement('p');hint.className='clue';hint.textContent='Watch the picture reveal…';body.appendChild(hint);
-      later(()=>{if(!settled&&!locked&&index===qi)hint.textContent=`Clue: starts with ${label[0]}, ${label.replace(/ /g,'').length} letters.`;},4000);
-    }else {const h=document.createElement('h3');h.className=game.id==='number'?'math-question':'';h.textContent=prompt;body.appendChild(h);}
-    const options=document.createElement('div');options.className='answer-grid';body.appendChild(options);
-    choices.forEach((value,i)=>{
-      const option=button(value,()=>choose(value===answer,answer),options,'answer');
-      if(game.id!=='trivia')return;
-      option.setAttribute('data-answer',value);option.setAttribute('data-trivia-option',String(i+1));
-      option.setAttribute('aria-label',`Option ${i+1}: ${value}`);option.replaceChildren();
-      const number=document.createElement('span');number.className='trivia-option-number';number.textContent=String(i+1);number.setAttribute('aria-hidden','true');
-      const icon=document.createElement('span');icon.className='trivia-option-icon';icon.textContent=triviaAnswerIcon(value);icon.setAttribute('aria-hidden','true');
-      const label=document.createElement('span');label.className='trivia-option-text';label.textContent=value;
-      option.appendChild(number);option.appendChild(icon);option.appendChild(label);
-    });
-    if(game.id==='trivia'){
-      const narration=`${prompt} ${choices.map((value,i)=>`Option ${i+1}: ${value}.`).join(' ')}`;
-      triviaAudioPanel(body,narration);readArcade(narration);
-    }
-  }
-  function choose(correct,answer){
-    if(settled||locked||performance.now()>=deadline)return;locked=true;stopTriviaVoice();
-    if(correct)points++;competitionUpdate({score:points});stage.querySelectorAll('button,input').forEach(el=>el.disabled=true);
-    const feedback=document.createElement('p');feedback.className=`answer-feedback ${correct?'correct':''}`;feedback.textContent=correct?'Correct! ✦':`Good try! Answer: ${answer}`;$('quiz-body').appendChild(feedback);
-    react(correct?'match':'turn',correct?'Correct!':'Keep going!');status(correct?'Correct!':'Keep going!');
-    later(()=>{index++;if(index===count)finish();else nextQuestion();},650);
-  }
-  nextQuestion();status(`${teamName(turn)}’ turn. The clock is running!`);
-}
-function spot(){
-  let index=0,points=0,mistakes=0,settled=false; const started=performance.now();
-  screen('<div class="turn-strip"><span id="spot-progress"></span><strong id="game-clock"></strong></div><p>Compare both grids. Tap the changed tile in the lower grid.</p><div id="spot-body"></div>');
-  function finish(){if(settled)return;settled=true;const elapsed=(performance.now()-started)/1000+mistakes;finishTurn({score:points,elapsed,label:`${points}/3 found · ${elapsed.toFixed(1)}s including ${mistakes}s penalties`});}
-  const deadline=startClock(30,finish);
-  function puzzle(){
-    const icons=shuffle(['🌻','🌵','🍄','🌴','🌷','🍀','🌼','🌹','🌲','🌺','🪻','🌿']);
-    const original=shuffle([...icons.slice(0,4),...icons.slice(0,4)]).slice(0,6);const changed=Math.floor(Math.random()*6);
-    const body=$('spot-body');body.replaceChildren();$('spot-progress').textContent=`${teamName(turn)} · Grid ${index+1} / 3`;
-    const reference=document.createElement('div');reference.className='spot-grid reference';reference.setAttribute('aria-label','Original grid');
-    original.forEach((icon,i)=>{const s=document.createElement('span');s.textContent=icon;s.setAttribute('role','img');s.setAttribute('aria-label',`Original tile ${i+1}: ${icon}`);reference.appendChild(s);});body.appendChild(reference);
-    const label=document.createElement('p');label.className='eyebrow';label.textContent='TAP THE DIFFERENCE BELOW';body.appendChild(label);
-    const target=document.createElement('div');target.className='spot-grid';body.appendChild(target);
-    original.forEach((icon,i)=>{const value=i===changed?icons[5]:icon; const b=button(value,()=>{
-      if(settled||performance.now()>=deadline)return;
-      if(i!==changed){mistakes++;b.disabled=true;b.classList.add('wrong');status('Try another tile. One second added to your time.');return;}
-      points++;competitionUpdate({score:points});index++;if(index===3)finish();else {puzzle();react('match','Found it!');}
-    },target,'spot-tile');b.setAttribute('aria-label',`Changed grid tile ${i+1}: ${value}`);});
-  }
-  puzzle();status('Find three differences. Wrong taps add one second to your result.');
-}
-function frogHop(){
- screen('<div class="frog-cabinet"><p id="frog-progress" class="frog-progress"></p><canvas id="frog-pond" tabindex="0" role="application" aria-label="Frog crossing a pond with moving lily pads. Hold the jump button to charge; release to jump."></canvas><div class="frog-charge"><button id="frog-jump" type="button">HOLD TO CHARGE · RELEASE TO HOP</button></div><div class="frog-audio"><button id="frog-music" type="button" aria-pressed="true">🐸 Background ribbits: on</button><label for="frog-volume">Ribbit volume</label><input id="frog-volume" type="range" min="0" max="100" value="30"></div><small>1 crossing = 1 point · 3 tries each · Distance breaks ties, then bonus flies.<br>Hold Space or Enter to charge on a keyboard. Hold the frog or the jump button. Turn your volume up for ribbits!</small></div>');
- timed=true;unlockAudio();
- stopFrog=mountFrog({canvas:$('frog-pond'),chargeButton:$('frog-jump'),musicButton:$('frog-music'),volumeInput:$('frog-volume'),progress:$('frog-progress'),later,team:teamName(turn),courses:game.frogCourses,onStatus:status,opponent:results[1-turn]?{name:contender(1-turn),...results[1-turn]}:null,onProgress:progress=>competitionUpdate(progress),onScore:points=>{game.frogPoints??=[0,0];game.frogPoints[turn]=points;competitionUpdate({score:points});},getAudioContext:()=>audioContext,isSoundOn:()=>soundOn,onEnd:result=>{timed=false;finishTurn(result);}});
-}
-function finishTreasureMatch(winner,detail){
- if(winner!==null){wins[winner]=1;champion=winner;if(recording)recording.roundWinners.push(winner);}saveCompleted();
- scoreboard();
- screen(`<div class="result"><span class="giant-icon">${winner===null?'🤝':'🏆'}</span><p class="eyebrow">TREASURE SHUFFLE · SHOWDOWN COMPLETE</p><h3>${winner===null?'It’s a draw!':`${teamLabel(winner)} win the Showdown!`}</h3><p>${escapePlayer(detail)}</p><div class="final-score">${results[0].score} <span>–</span> ${results[1].score}</div><p>Five guesses each. One point per treasure. High fives all around!</p></div>`);
- button('Rematch →',()=>openGame('treasure'));button('Return to Arcade Rolodex',()=>$('arcade-return').click(),stage,'text-button');
- react(winner===null?'turn':'win',winner===null?'Equal treasure!':`${teamName(winner)} win!`);
- status(winner===null?'Draw! Equal treasures found.':`${teamName(winner)} win Treasure Shuffle!`);focusFirst();
-}
-function treasureShuffle(){
- screen('<div id="treasure-stage"></div>');timed=true;
- mountTreasure({parent:$('treasure-stage'),plan:game.treasurePlan[turn],team:teamName(turn),later,sound:chime,onStatus:status,
-  onScore:points=>{game.treasurePoints[turn]=points;scoreboard();competitionUpdate({score:points});},
-  onEnd:result=>{timed=false;finishTurn(result);}});
-}
-function challenge(){
-  let finished=false; screen(`<p class="eyebrow">${teamLabel(turn,true)} · REAL-WORLD ROUND</p><h3>${game.challenge[0]}</h3><p>${game.challenge[1]}</p><div id="game-clock" class="challenge-clock">20s</div><p>Other team: count complete repetitions out loud.</p>`);
-  startClock(20,()=>{
-    if(finished)return;finished=true;screen(`<div class="result"><span class="giant-icon">⏱</span><h3>Stop! How many?</h3><p>Other team: enter the repetitions you counted for ${teamLabel(turn)}.</p><form id="challenge-form"><label for="challenge-score">Repetitions completed</label><input id="challenge-score" type="number" min="0" max="999" step="1" inputmode="numeric" required><button class="primary" type="submit">Confirm score →</button></form><p class="clue">Scores are counted by your family. Be fair. Have fun.</p></div>`);
-    $('challenge-form').addEventListener('submit',e=>{e.preventDefault();const value=Number($('challenge-score').value);if(Number.isInteger(value)&&value>=0&&value<=999)finishTurn({score:value,elapsed:20,label:`${value} repetitions`});});status('Time! Enter the score together.');focusFirst();
-  });status('Go! Twenty seconds. Count each complete repetition.');
-}
 
-function rockPaperScissors(){
-  const choices=[null,null],labels=['Rock','Paper','Scissors'],hands=['✊','✋','✌️'],moves=labels.map((label,i)=>`${label} ${hands[i]}`);
-  const first=starter;
-  function reveal(){
-    const winner=rpsWinner(choices);
-    const rule=winner===null?'Same move — it’s a tie!':choices[winner]===0?'Rock beats scissors!':choices[winner]===1?'Paper covers rock!':'Scissors cut paper!';
-    screen(`<div class="rps-battle"><p class="eyebrow">BOTH MOVES ARE LOCKED IN</p><h3>SHOW YOUR HANDS!</h3><div class="rps-battle-board"><div class="rps-battle-team"><b>★ ${teamLabel(0,true)}</b><span class="rps-battle-hand" role="img" aria-label="${labels[choices[0]]}">${hands[choices[0]]}</span><strong>${labels[choices[0]]}</strong></div><span class="rps-battle-vs">VS.</span><div class="rps-battle-team kids"><b>✦ ${teamLabel(1,true)}</b><span class="rps-battle-hand" role="img" aria-label="${labels[choices[1]]}">${hands[choices[1]]}</span><strong>${labels[choices[1]]}</strong></div></div><p id="rps-battle-call" role="status">Rock… Paper… Scissors… SHOWDOWN!</p></div>`);
-    react('tap','SHOWDOWN!');status('Both teams: watch the showdown!');
-    later(()=>{$('rps-battle-call').textContent=rule;react(winner===null?'turn':'match',winner===null?'TIE!':`${teamName(winner)} take the round!`);},1100);
-    later(()=>finishRound(winner,`${teamName(0)}: ${moves[choices[0]]} · ${teamName(1)}: ${moves[choices[1]]}. ${rule}`),2600);
-  }
-  function choose(){
-    screen(`<p class="eyebrow">${teamLabel(turn,true)} · SECRET MOVE</p><h3>What’s your move?</h3><p>Other team: look away. Your choice stays hidden until both teams have picked.</p><div id="rps-options" class="rps-options"></div>`);
-    moves.forEach((move,i)=>{
-      const pick=button(move,()=>{
-        if(choices[turn]!==null)return;choices[turn]=i;
-        if(choices[1-turn]===null){
-          turn=1-first;scoreboard();
-          screen(`<div class="handoff"><span class="giant-icon" aria-hidden="true">🙌</span><p class="eyebrow">PASS THE DEVICE</p><h3>${teamLabel(turn)}, you’re next!</h3><p>The first move is hidden. Pass the device without looking back.</p><p class="rps-pass-count" style="font-size:48px;font-weight:900;color:#111" id="rps-pass-count">4</p><small>Your choices appear automatically.</small></div>`);
-          status(`Pass to ${teamName(turn)}. Their choices open in four seconds.`);
-          let remaining=4;
-          const tick=()=>{remaining--;if(remaining===0){choose();focusFirst();return;}$('rps-pass-count').textContent=remaining;later(tick,1000);};
-          later(tick,1000);
-        }else reveal();
-      },$('rps-options'),'answer rps-choice');
-      pick.innerHTML=`<span class="rps-choice-label">${labels[i]}</span> <span class="rps-choice-hand" aria-hidden="true">${hands[i]}</span>`;
-      pick.setAttribute('aria-label',labels[i]);
-    });
-    status(`${teamName(turn)}: pick a secret move.`);focusFirst();
-  }
-  choose();
-}
 function mazeDash(){
   const board=game.maze, {size,cells}=board, finishCell=cells.length-1;
   const clockSeconds=45;
@@ -1120,122 +900,6 @@ function mazeDash(){
   });
   status(`${teamName(turn)}, go! Reach the flag before time runs out.`);
 }
-function safeScoreMarkup(){
-  return `<div class="safe-point-score" aria-label="Safe points this round"><span>${teamLabel(0,true)} <b>${game.safePoints[0]}</b></span><small>FIRST TO 3<br>1 SAFE = 1 POINT</small><span>${teamLabel(1,true)} <b>${game.safePoints[1]}</b></span></div>`;
-}
-function codeBreaker(){
-  let guesses=0,settled=false,guess=[1,1,1],matched=[false,false,false];
-  const secret=game.codes[turn];
-  screen(safeScoreMarkup()+'<div class="turn-strip"><span id="code-progress"></span><strong id="game-clock"></strong></div><h3>Can you unlock the safe?</h3><p class="safe-instructions">Tap each number box to change it: <b>1 → 2 → 3 → 4 → 1</b>.<br>Then press <b>Unlock Safe</b>. Correct boxes glow green and stay locked in!</p><div class="code-safe" id="code-safe" data-open="false"><div class="safe-door"><span class="safe-hinge top" aria-hidden="true"></span><span class="safe-hinge bottom" aria-hidden="true"></span><div class="safe-brand">ADULTS vs. KIDS™ <span>FAMILY VAULT</span></div><div class="safe-lock-panel"><p class="safe-screen-label" id="safe-screen-label">PRESS NUMBER BOX TO CHANGE THE NUMBERS</p><div id="code-digits" class="code-digits" role="group" aria-label="Three safe code number boxes"></div><div class="safe-screen-feedback" id="safe-feedback" role="status" aria-live="polite">Set all 3 numbers, then try the lock.</div></div><div class="safe-handle" aria-hidden="true"><i></i><i></i><i></i></div><div id="code-action"></div><p class="safe-footnote">6 tries · 60 seconds · Unlock for 1 point</p></div></div>');
-  function finish(solved){
-    if(settled)return;settled=true;timed=false;
-    const scoringTeam=turn;
-    function nextSafe(){
-      if(game.safePoints[scoringTeam]>=3){
-        finishRound(scoringTeam,`Safe points: ${teamName(0)} ${game.safePoints[0]} · ${teamName(1)} ${game.safePoints[1]}. Each unlocked safe earned 1 point. First to 3 wins the round!`);
-        return;
-      }
-      const next=1-scoringTeam;
-      game.codes[next]=Array.from({length:3},()=>1+Math.floor(Math.random()*4));
-      teamReady(next,solved?`${teamName(scoringTeam)} earned 1 point!`:'The safe stayed locked. No point this turn.');
-    }
-    if(!solved){nextSafe();return;}
-    game.safePoints[scoringTeam]++;scoreboard();competitionUpdate({score:game.safePoints[scoringTeam]});
-    $('code-safe').setAttribute('data-open','true');
-    $('safe-screen-label').textContent='ACCESS GRANTED';
-    $('safe-feedback').textContent='SAFE UNLOCKED! +1 POINT';
-    unlock.disabled=true;unlock.textContent='Safe Unlocked! ✓';
-    replay.disabled=true;
-    react('win','SAFE UNLOCKED! +1 POINT');status(`${teamName(scoringTeam)} unlocked the safe and earned 1 point!`);
-    later(()=>{
-      const prizes=[['💎','Rainbow Diamond','A sparkling treasure for an expert safe cracker!'],['🗝️','Golden Key','The key to your next family adventure!'],['🏆','Safe Cracker Trophy','A little treasure. A lot of bragging rights!'],['⭐','Lucky Star','A shining reward for your clever code cracking!'],['🥚','Dragon Egg','What could be waiting inside this mysterious treasure?']];
-      const [icon,name,description]=prizes[Math.floor(Math.random()*prizes.length)];
-      const won=game.safePoints[scoringTeam]>=3;
-      screen(`<div class="safe-prize-page"><p class="eyebrow">THE SAFE IS OPEN!</p><h3>CONGRATULATIONS, ${teamLabel(scoringTeam,true)}!</h3><div class="safe-prize-vault" aria-hidden="true"><div class="safe-prize-rays"></div><span class="safe-prize-icon">${icon}</span><span class="safe-prize-door"></span></div><p class="safe-prize-found">YOUR SURPRISE TREASURE</p><h4>${name}</h4><p>${description}</p><strong class="safe-prize-point">+1 POINT</strong>${safeScoreMarkup()}<p class="safe-prize-note">Virtual treasure · just for fun!</p><p class="auto-note">${won?`${teamLabel(scoringTeam)} reached 3 points and win the round!`:`Pass to ${teamLabel(1-scoringTeam)}. Their safe is up next!`}</p></div>`);
-      react('win',`${teamName(scoringTeam)} +1 POINT!`);
-      readArcade(`Congratulations, ${teamName(scoringTeam)}! You found the ${name}! You earned one point. ${won?'Three points! You win the round!':`You have ${game.safePoints[scoringTeam]} ${game.safePoints[scoringTeam]===1?'point':'points'}. First to three wins the round!`}`,1);
-      status(`${teamName(scoringTeam)} found the ${name}! +1 point. ${won?'Round won!':'Next team starts automatically.'}`);
-      later(nextSafe,4500);
-    },900);
-  }
-
-  function draw(){
-    $('code-progress').textContent=`${teamName(turn)} · ${guesses} / 6 tries used`;
-    $('code-digits').replaceChildren();
-    guess.forEach((v,i)=>{
-      const b=button(String(v),()=>{
-        if(settled||matched[i])return;
-        guess[i]=guess[i]%4+1;chime('tap');
-        b.textContent=String(guess[i]);b.setAttribute('data-check','unchecked');
-        b.setAttribute('aria-label',`Box ${i+1}: ${guess[i]}. Tap to change the number.`);
-        $('safe-feedback').textContent='Press Unlock Safe to check your numbers.';
-      },$('code-digits'),'code-digit');
-      b.setAttribute('data-check',matched[i]?'correct':'unchecked');b.disabled=matched[i];
-      b.setAttribute('aria-label',matched[i]?`Box ${i+1}: ${v}. Correct number, locked in.`:`Box ${i+1}: ${v}. Tap to change the number.`);
-    });
-  }
-  const unlock=button('Unlock Safe 🔓',()=>{
-    if(settled)return;guesses++;
-    matched=guess.map((v,i)=>v===secret[i]);draw();
-    Array.from($('code-digits').children).forEach((b,i)=>b.setAttribute('data-check',matched[i]?'correct':'wrong'));
-    if(matched.every(Boolean))return finish(true);
-    if(guesses===6)return finish(false);
-    const correct=matched.filter(Boolean).length;
-    const feedback=correct===0?'No green lights yet. Change the numbers and try again.':`${correct} of 3 boxes correct! Keep the green numbers. Change the others.`;
-    $('safe-feedback').textContent=feedback;react('tap',`${correct} / 3 CORRECT`);status(feedback);
-  },$('code-action'),'safe-unlock');
-  const instructions='Press number box to change the numbers. Tap each number button to change it, then press Unlock Safe. Correct numbers glow green and stay locked in. Each unlocked safe earns one point. First to three points wins the round.';
-  const replay=button('Hear instructions 🔊',()=>readArcade(instructions,1),$('code-action'),'safe-voice');
-  replay.disabled=!canReadTrivia();
-  draw();startClock(60,()=>{if(!settled)finish(false);});status('Tap the number boxes, then press Unlock Safe. Green means the number is correct and locked in.');
-  readArcade(instructions,1);
-}
-function miniGolf(){
-  let hole=0,shots=0,total=0,moving=false,finished=false,ball;
-  screen('<div class="turn-strip"><span id="golf-progress"></span><strong id="golf-strokes"></strong></div><div id="golf-course" class="golf-course"></div><div id="golf-controls"><label for="golf-angle">Aim: <span id="golf-angle-value"></span>° (0° right · 90° down · 180° left · 270° up)</label><input id="golf-angle" type="range" min="0" max="355" step="5" value="340"><label for="golf-power">Power: <span id="golf-power-value"></span>%</label><input id="golf-power" type="range" min="10" max="100" step="5" value="55"><div id="golf-action"></div></div><div id="golf-hole-result"></div>');
-  const angle=$('golf-angle'),power=$('golf-power');angle.value='340';power.value='55';
-  function draw(){
-    const c=game.course[hole],[wx,wy,ww,wh]=c.wall;
-    const rad=Number(angle.value)*Math.PI/180;
-    $('golf-progress').textContent=`${teamName(turn)} · Hole ${hole+1} of 3`;
-    $('golf-strokes').textContent=`Shot ${Math.min(shots+1,4)} / 4 · Total ${total}`;
-    $('golf-angle-value').textContent=angle.value;$('golf-power-value').textContent=power.value;
-    $('golf-course').innerHTML=`<svg viewBox="0 0 360 200" role="img" aria-label="Mini golf hole ${hole+1}. Ball at ${Math.round(ball.x)}, ${Math.round(ball.y)}. Cup at ${c.hole[0]}, ${c.hole[1]}. Wall in the middle."><rect width="360" height="200" rx="8" fill="#ffd522" stroke="#111" stroke-width="6"></rect><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="#111"></rect><circle cx="${c.hole[0]}" cy="${c.hole[1]}" r="10" fill="#111"></circle><text x="${c.hole[0]+12}" y="${c.hole[1]+4}" font-size="16">⚑</text>${moving?'':`<line x1="${ball.x}" y1="${ball.y}" x2="${ball.x+Math.cos(rad)*40}" y2="${ball.y+Math.sin(rad)*40}" stroke="#111" stroke-width="2" stroke-dasharray="4 3"></line>`}<circle cx="${ball.x}" cy="${ball.y}" r="4" fill="#fff" stroke="#111" stroke-width="1.5"></circle></svg>`;
-  }
-  function startHole(){
-    shots=0;moving=false;ball={x:game.course[hole].ball[0],y:game.course[hole].ball[1],vx:0,vy:0};
-    $('golf-hole-result').replaceChildren();$('golf-controls').hidden=false;
-    angle.disabled=false;power.disabled=false;shoot.disabled=false;draw();status('Line up the dashed aim guide. Bank around the black wall. A gentle ball can drop into the cup.');
-  }
-  function endHole(sunk){
-    total+=sunk?shots:5;competitionUpdate({score:total});$('golf-controls').hidden=true;
-    const note=document.createElement('p');note.textContent=sunk?`In the cup! ${shots} ${shots===1?'stroke':'strokes'}.`:'Four shots used. This hole counts as five strokes.';$('golf-hole-result').appendChild(note);
-    draw();later(()=>{
-      if(finished)return;
-      if(hole===2){finished=true;finishTurn({score:total,elapsed:0,label:`${total} strokes across 3 holes`});}
-      else {hole++;startHole();}
-    },1200);
-    status(sunk?'Nice putt!':'Keep going! A new hole is waiting.');focusFirst();
-  }
-  const shoot=button('Putt →',()=>{
-    if(moving||finished||$('golf-controls').hidden)return;
-    moving=true;timed=true;shots++;angle.disabled=true;power.disabled=true;shoot.disabled=true;
-    const rad=Number(angle.value)*Math.PI/180,speed=Number(power.value)*0.09;
-    ball.vx=Math.cos(rad)*speed;ball.vy=Math.sin(rad)*speed;
-    let frames=0;
-    function frame(){
-      ball=golfStep(ball,game.course[hole]);frames++;draw();
-      if(ball.sunk||Math.hypot(ball.vx,ball.vy)<0.12||frames>=240){
-        moving=false;timed=false;
-        if(ball.sunk||shots===4)return endHole(ball.sunk);
-        angle.disabled=false;power.disabled=false;shoot.disabled=false;draw();status('Ball stopped. Adjust your aim and power for the next putt.');
-      }else later(frame,16);
-    }
-    frame();
-  },$('golf-action'));
-  angle.addEventListener('input',()=>{if(!moving)draw();});power.addEventListener('input',()=>{if(!moving)draw();});
-  startHole();
-}
 
 const recentKey=`avk-arcade-recent:${arcadeAccountId}`;
 const caseReader=createCaseReader({onPlay:openGame,players:()=>[contender(0),contender(1)],getAudioContext:()=>{unlockAudio();return audioContext;},soundEnabled:()=>soundOn});
@@ -1248,7 +912,7 @@ function rememberGame(id){
  try{const ids=recentGames(localStorage,recentKey,GAMES);localStorage.setItem(recentKey,JSON.stringify([id,...ids.filter(x=>x!==id)].slice(0,8)));}catch{}
 
 }
-import('./arcade-rolodex.js?v=12').then(({mountRolodex}) => {
+import('./arcade-rolodex.js?v=13').then(({mountRolodex}) => {
   mountRolodex({lobby, games:GAMES, coverMarkup, openMatchup:entry => caseReader.open(entry)});
 }).catch(error => {
   console.error('Unable to open the Arcade Rolodex', error);
@@ -1308,11 +972,7 @@ if(GAMES.some(g=>g.id===requestedGame&&!g.comingSoon))openGame(requestedGame);
 $('mole-volume')?.addEventListener('input',()=>{moleVolume=Number($('mole-volume').value)/100;moleAudio?.silence();if(moleVolume===0){stopTriviaVoice();moleIntroDone?.();}else if(!moleIntroDone)stopTriviaVoice();});
 window.addEventListener('pagehide',()=>{if(game?.id==='mole')clearTimers();});
 
-
-
 // Public game links enter the selected catalog game after account verification.
-
-mountPinball({onStart:id=>dispatchArcadeAnalytics(new CustomEvent('avk:game-start',{detail:{game:'pinball',id}})),onFinish:id=>{capturePlay(id,'pinball');dispatchArcadeAnalytics(new CustomEvent('avk:game-complete',{detail:{game:'pinball',id}}));},beforeStart:()=>guestGate.allow(),getAudioContext:()=>{unlockAudio();return audioContext;},soundEnabled:()=>soundOn,accountId:arcadeAccountId});
 
 // Upright display shows every game at once; no rotating cover hides a game.
 

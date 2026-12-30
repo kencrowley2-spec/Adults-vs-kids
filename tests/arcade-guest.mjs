@@ -32,6 +32,7 @@ let user=null,queries=0,clubLookups=0,clubPaid=false;
 const exports={};
 vm.runInNewContext(ts.transpileModule(readFileSync('app/family/arcade/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{
  exports,Request,Response,Headers,URL,process:{env:{}},require:name=>{
+  if(name.includes('pi-arcade'))return {isPiArcade:()=>false};
   if(name.includes('arcade-data'))return {GAMES};
   if(name.includes('config/offers'))return {membership:{monthly:'$2.99/month',annual:'$24.95/year'}};
   if(name.includes('payments/subscriptions'))return {clubSubscriptions:async()=>{clubLookups++;return {legacy:false,paidActive:clubPaid?[{}]:[]};}};
@@ -58,7 +59,7 @@ assert.match(html,/id="arcade-voice" data-access="offer"/);
 clubPaid=true;
 response=await exports.GET(new Request('https://adultsvskids.com/family/arcade'));
 assert.match(await response.text(),/id="arcade-voice" data-access="member"/);
-for(const file of ['public/arcade.js','public/arcade-faces.js','public/arcade-draw.js','public/arcade-lava.js','public/arcade-pinball.js','public/games/hexgl/avk.js']){
+for(const file of ['public/arcade.js','public/arcade-faces.js','public/arcade-draw.js','public/arcade-lava.js']){
  const source=readFileSync(file,'utf8').replace(/^import .*;$/gm,'').replace(/^export /gm,'');
  new vm.Script(source,{filename:file});
 }

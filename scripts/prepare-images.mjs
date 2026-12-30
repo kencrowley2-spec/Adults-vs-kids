@@ -22,7 +22,7 @@ const images=[
  ['assets/family-reality-quiz.png','family-quiz',1100],
  ['assets/problem-and-solution.png','problem-solution',1000],
  ['assets/defend-neighborhood-cover.png','neighborhood-cover',480],
- ['games/hexgl/css/title.png','hexgl-title',600],
+
  ['assets/ghostline-gt.webp','ghostline-cover',600],
  ['assets/avk-gold-cabinet.webp','cabinet-mobile',800],
  ['assets/dashboard-arcade-photo.webp','arcade-room-mobile',800],

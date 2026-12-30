@@ -5,7 +5,7 @@ const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
   const decks = [
     {name:'Spotlight', entries:spotlightIds.map(id => games.find(game => game.id === id)).filter(Boolean)},
-    {name:'More games', entries:games.filter(game => !spotlightIds.includes(game.id))}
+
   ].filter(deck => deck.entries.length);
   const host = lobby.querySelector('#avk-rolodex');
   host.querySelector('.rd-content').innerHTML = `
@@ -352,7 +352,7 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
   stage.addEventListener('pointercancel',release);
   stage.addEventListener('lostpointercapture',release);
   const options = get('.rd-options');
-  for (const id of ['cabinet-pinball','choose-arcade-players']) {
+  for (const id of ['choose-arcade-players']) {
     const control = document.getElementById(id);
     if (control) options.append(control);
   }
@@ -384,6 +384,6 @@ export function mountRolodex({lobby, games, coverMarkup, openMatchup}) {
   });
   updateRotation();
   new ResizeObserver(fit).observe(stage);
-  if (location.hash === '#cabinet-pinball') document.getElementById('cabinet-pinball')?.focus();
+
   return host;
 }
