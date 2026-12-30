@@ -34,7 +34,7 @@ function render(n){
 render(0);
 function spin(speed=0){
  if(busy||drag)return;stopIntro();host.disabled=true;unlock();busy=true;greet(true);$('spin').disabled=true;
- let target;do{target=Math.floor(Math.random()*16)}while(target===previous);previous=target;if(mic&&sound)prepareCall(target);
+ let target;do{target=Math.floor(Math.random()*16)}while(target===previous);previous=target;if(mic&&sound){prepareCall(target);warmUp()}
  const from=pos,to=Math.ceil((from-target)/16)*16+target+16*(speed>1?3:2),start=performance.now(),ms=reduce.matches?0:3150+Math.min(speed,2)*330;
  function frame(now){
  const f=ms?Math.max(0,Math.min(1,(now-start)/ms)):1;
@@ -50,13 +50,163 @@ drum.onpointerdown=e=>{if(busy||drag||e.button!==0)return;stopIntro();unlock();d
 drum.onpointermove=e=>{if(drag?.id===e.pointerId)render(drag.p+(e.clientY-drag.y)/drag.step)};
 drum.onpointerup=e=>{if(drag?.id!==e.pointerId)return;const d=drag;drag=null;spin(Math.abs(e.clientY-d.y)/Math.max(1,performance.now()-d.t))};
 drum.onlostpointercapture=drum.onpointercancel=e=>{if(drag?.id===e.pointerId){render(drag.p);drag=null}};
-let remaining,end,interval;
-function display(){const s=Math.ceil(remaining/1000);$('watch').textContent=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Time’s up!'}
-function stop(){clearInterval(interval);end=0;rulesVoice.disabled=false}
-function reset(){stop();remaining=tasks[previous][2]*1000;$('begin').textContent='START TIMER';display()}
-function update(){const old=Math.ceil(remaining/1000);remaining=Math.max(0,end-Date.now());display();if(!remaining){stop();tick(970,.7);$('begin').textContent='PLAY AGAIN'}else if(old!==Math.ceil(remaining/1000)&&remaining<=5000)tick()}
-$('begin').onclick=()=>{stopCall();unlock();if(end){update();if(end){stop();$('begin').textContent='RESUME'}return}if(!remaining)reset();end=Date.now()+remaining;rulesVoice.disabled=true;interval=setInterval(update,100);$('begin').textContent='PAUSE'};
-$('resetRound').onclick=()=>{stopCall();reset()};$('exitPick').onclick=()=>dialog.close();dialog.onclose=()=>{stopCall();stop()};$('again').onclick=()=>{stopCall();stop();dialog.close();spin()};
+// One match per tab. Only recorded results count toward the third-game invitation.
+const matchKey='avk-wheel-match-v1';
+let record=[];
+try{
+ const saved=JSON.parse(sessionStorage.getItem(matchKey)||'[]');
+ if(Array.isArray(saved)&&saved.every(r=>['a','k','t','b'].includes(r)))record=saved
+}catch{}
+const stageVoice={five:[.03,.7],four:[1.52,2.17],three:[2.97,3.59],two:[4.45,5.06],one:[5.94,6.53],go:[7.38,8.29],finish:[9.4,12.98],a:[13.98,16.35],k:[17.46,19.9],t:[20.92,23.1],guest:[23.94,33.7],member:[34.98,41.84],b:[42.93,45.62]};
+const words=['','one','two','three','four','five'];
+let track=null,pendingTrack=null,cueNode=null,cueFrame=0;
+function warmUp(){
+ if(!mic||!sound||!context||track)return Promise.resolve(track);
+ if(!pendingTrack)pendingTrack=fetch('/show/score.mp3').then(r=>{
+  if(!r.ok)throw Error('Audio unavailable');
+  return r.arrayBuffer()
+ }).then(bytes=>context.decodeAudioData(bytes)).then(buffer=>track=buffer).catch(()=>null).finally(()=>pendingTrack=null);
+ return pendingTrack
+}
+function hush(){
+ cancelAnimationFrame(cueFrame);
+ if(cueNode){cueNode.onended=null;cueNode.stop();cueNode.disconnect();cueNode=null}
+ if(!reading){speaker.style.backgroundPosition='66.667% 0';dialog.classList.remove('narrating')}
+}
+function say(key,after){
+ hush();
+ if(!mic||!sound||!track||!dialog.open||document.hidden||context.state!=='running')return;
+ const [from,to]=stageVoice[key],node=context.createBufferSource(),startTime=context.currentTime;
+ cueNode=node;node.buffer=track;node.connect(context.destination);
+ dialog.classList.add('narrating');
+ const samples=track.getChannelData(0);
+ function lip(){
+  if(node!==cueNode)return;
+  const at=Math.floor((context.currentTime-startTime+from)*track.sampleRate);
+  let power=0;
+  for(let i=at;i<Math.min(samples.length,at+1100);i++)power+=samples[i]*samples[i];
+  speaker.style.backgroundPosition=(power<.3?0:power>18?66.667:33.333)+'% 0';
+  cueFrame=requestAnimationFrame(lip)
+ }
+ node.onended=()=>{if(cueNode!==node)return;hush();if(after)say(after)};
+ node.start(0,from,to-from);if(!reduce.matches)lip()
+}
+let remaining=0,end=0,interval,phase='ready',stamp=0,lastSecond=0;
+const begin=$('begin'),watch=$('watch'),resetButton=$('resetRound');
+function paintBoard(){
+ $('adultPoints').textContent=record.filter(r=>r==='a'||r==='b').length;
+ $('kidPoints').textContent=record.filter(r=>r==='k'||r==='b').length;
+ $('gameNumber').textContent='GAME '+(record.length+(phase==='scored'?0:1));
+ $('newMatch').hidden=!record.length||['running','lead','arming','finished'].includes(phase);
+ $('newMatch').textContent='Clear scores';
+ try{sessionStorage.setItem(matchKey,JSON.stringify(record))}catch{}
+}
+function display(){
+ const s=Math.ceil(remaining/1000);
+ watch.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+}
+function stop(){
+ stamp++;clearInterval(interval);end=0;hush()
+}
+function screen(next){
+ phase=next;
+ const result=phase==='finished'||phase==='scored',counting=['arming','lead','running'].includes(phase);
+ dialog.dataset.phase=phase;
+ $('rulesText').hidden=result||counting;
+ $('clockArea').hidden=result;
+ $('results').hidden=!result;
+ $('winners').hidden=phase!=='finished';
+ $('undoResult').hidden=phase!=='scored';
+ $('recommend').hidden=true;
+ rulesVoice.hidden=counting||result;
+ resetButton.textContent=result?'Another turn':phase==='lead'||phase==='arming'?'Cancel':'Reset';
+ begin.disabled=phase==='arming'||phase==='lead';
+ begin.textContent=phase==='ready'?'START TIMER':phase==='paused'?'RESUME':phase==='running'?'PAUSE':'GET READY';
+ callControls();paintBoard()
+}
+function reset(){
+ stop();stopCall();remaining=tasks[previous][2]*1000;lastSecond=0;
+ screen('ready');display()
+}
+function finish(){
+ stop();screen('finished');$('verdict').textContent='Who won? Adults or Kids?';
+ if(mic&&track)say('finish');else tick(970,.7);
+ dialog.scrollTop=0
+}
+function update(){
+ const now=performance.now();
+ if(phase==='lead'){
+  const n=Math.ceil((end-now)/1000);
+  if(n>0){
+   if(n!==lastSecond){lastSecond=n;watch.textContent=n;say(words[n]);if(!mic||!track)tick(540,.12)}
+   return
+  }
+  end=now+remaining;screen('running');lastSecond=0;
+  watch.textContent='GO!';say('go');if(!mic||!track)tick(1050,.36)
+ }
+ if(phase!=='running')return;
+ remaining=Math.max(0,end-now);
+ if(!remaining)return finish();
+ const s=Math.ceil(remaining/1000);
+ if(s!==lastSecond){
+  lastSecond=s;
+  if(s<=5){say(words[s]);if(!mic||!track)tick(650,.13)}
+ }
+ if(watch.textContent!=='GO!'||remaining<=tasks[previous][2]*1000-780)display()
+}
+function pause(){
+ update();if(phase!=='running')return;
+ stop();screen('paused');display()
+}
+begin.onclick=async()=>{
+ unlock();stopCall();
+ if(phase==='running')return pause();
+ if(phase!=='paused'&&phase!=='ready')return;
+ const resume=phase==='paused',id=++stamp;
+ screen('arming');watch.textContent='Ready?';
+ await Promise.race([warmUp(),new Promise(resolve=>setTimeout(resolve,2500))]);
+ if(stamp!==id||!dialog.open||document.hidden)return;
+ lastSecond=resume?Math.ceil(remaining/1000):0;
+ end=performance.now()+(resume?remaining:3000);
+ screen(resume?'running':'lead');dialog.scrollTop=0;
+ interval=setInterval(update,32);update()
+};
+const results={a:'Adults win! +1',k:'Kids win! +1',t:'A tie! No points this round.',b:'Team win! +1 each'};
+function isMember(){return document.querySelector('[data-family-dashboard]')?.getAttribute('href')==='/family'||!!document.querySelector('header .login[href="/family"]')}
+$('winners').onclick=event=>{
+ const winner=event.target.closest('[data-result]')?.dataset.result;
+ if(phase!=='finished'||!Object.hasOwn(results,winner))return;
+ unlock();record.push(winner);screen('scored');
+ $('verdict').textContent=results[winner];
+ const third=record.length===3,member=isMember();
+ $('guestActions').hidden=$('guestMessage').hidden=member;
+ $('recommend').hidden=!third;
+ say(winner,third?(member?'member':'guest'):null);
+ dialog.scrollTop=0
+};
+$('undoResult').onclick=()=>{
+ if(phase!=='scored')return;
+ record.pop();finish()
+};
+$('newMatch').onclick=()=>{
+ if($('newMatch').textContent!=='Confirm clear'){
+  $('newMatch').textContent='Confirm clear';return
+ }
+ record=[];reset()
+};
+resetButton.onclick=reset;
+$('exitPick').onclick=()=>dialog.close();
+dialog.onclose=()=>{stopCall();stop()};
+$('again').onclick=()=>{stopCall();stop();dialog.close();spin()};
+function suspend(){
+ if(!dialog.open)return;
+ if(phase==='running')pause();
+ else if(['lead','arming'].includes(phase))reset();
+ hush()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+window.addEventListener('pagehide',suspend);
+
 const games=[['ghostline','Ghostline GT'],['claw','The Claw'],['lava','Floor Is Lava'],['faces','Mystery Face Showdown'],['mole','Whack-a-Mole 2.0'],['memory','Memory Match'],['draw','Draw It!'],['maze','Maze Dash'],['flex','Flex Off!']];
 let index=0,x,swipe=false;
 const cards=games.map(([key,name],i)=>{const a=document.createElement('a');a.href='/family/arcade?game='+key;const img=new Image();img.alt=name;img.loading='lazy';img.draggable=false;img.src='/assets/'+(['ghostline','flex'].includes(key)?'display/'+key+'-cover':'featured/'+key)+'.webp';a.append(img);$('deck').append(a);a.onclick=e=>{if(swipe||index!==i){e.preventDefault();if(!swipe)select(i)}};return a});
@@ -199,11 +349,11 @@ function stopCall(){
 }
 function allowCharlie(){
  if(!sound)$('audioWheel').click();
- mic=true;unlock();
+ mic=true;unlock();warmUp();
 }
 function setMic(value){
  mic=value;
- if(!mic)stopCall();
+ if(!mic){stopCall();hush()}else warmUp();
  label.textContent=mic?'↻ Replay Charlie':'▶ Unmute me';
  host.setAttribute('aria-label',mic?'Replay Charlie’s welcome':'Unmute Charlie and play his welcome');
  callControls()
@@ -242,7 +392,7 @@ rulesVoice.onclick=()=>{
 };
 $('roundMute').onclick=()=>{
  if(mic&&sound){setMic(false);return}
- allowCharlie();setMic(true);if(!end)explain()
+ allowCharlie();setMic(true);if(phase==='ready'||phase==='paused')explain();else if(phase==='finished')warmUp().then(()=>{if(phase==='finished')say('finish')})
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCall()});
 window.addEventListener('pagehide',stopCall);

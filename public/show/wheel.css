@@ -132,3 +132,36 @@
  #picked output{font-size:40px}
  #show #picked #begin{padding:9px 28px}
 }
+#show #picked [hidden]{display:none!important}
+#show #picked{padding:27px 18px 16px;width:min(94%,500px)}
+#picked #board{display:flex;align-items:center;justify-content:space-between;background:#080808;border:1px solid #745811;border-radius:12px;margin:0 0 14px;padding:6px 14px;font:clamp(16px,4.1vw,21px) var(--big)}
+#board span{display:flex;align-items:center;gap:9px}
+#board b{color:var(--y);font:26px var(--big)}
+#board small{font:700 11px Arial;letter-spacing:1px}
+#picked #watch{font-variant-numeric:tabular-nums}
+#picked:is([data-phase="lead"],[data-phase="running"]) #watch{font-size:clamp(60px,16vw,92px);margin-bottom:14px}
+#picked #begin:disabled{opacity:.65;cursor:default}
+#picked #results h3{font:clamp(22px,6vw,32px)/1.2 var(--big);color:var(--y);margin:10px auto}
+#picked #winners{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#show #picked #winners button{margin:0;border:1px solid #977d37;border-radius:12px;min-height:45px}
+#show #picked #winners button:nth-child(-n+2){font:24px var(--big);text-transform:uppercase;background:var(--y);color:black;min-height:66px}
+#picked #recommend{border-block:1px solid #fff3;padding:6px 0 13px}
+#picked #recommend h3{color:white;font-size:23px}
+#picked #recommend p{font:15px/1.4 Arial;margin:8px auto}
+#picked #recommend a{display:inline-block;font:bold 14px Arial;padding:11px 9px;color:var(--y);text-decoration:underline}
+#picked #guestActions a:first-child{color:black;background:var(--y);border-radius:10px;text-decoration:none}
+#show #picked :is(#undoResult,#newMatch){font:14px Arial;text-decoration:underline;color:#ddd;margin:14px auto 0}
+#show #picked #roundActions{display:flex;justify-content:space-evenly;align-items:center}
+#show #picked #roundActions button{min-height:42px;margin:10px 0 0}
+#show #picked #again{color:var(--y)}
+#picked #callStatus:empty{min-height:0;margin:8px auto}
+#show #picked .callButtons{margin:9px auto 0}
+@media(max-width:420px),(max-height:690px){
+ #show #picked{padding:24px 12px 12px}
+ #picked #board{padding:5px 10px;margin-bottom:9px}
+ #picked #board b{font-size:22px}
+ #picked #rulesText{font-size:15px;line-height:1.35}
+ #picked #speaker{width:56px}
+ #picked #roundActions{gap:6px}
+ #show #picked #roundActions button{font-size:14px}
+}

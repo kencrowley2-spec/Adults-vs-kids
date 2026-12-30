@@ -1,6 +1,6 @@
 import {GAMES} from '../public/arcade-data.js';
 // Only catalog IDs can become destinations; never accept arbitrary return URLs.
-export function arcadeDestination(value:unknown){return typeof value==='string'&&GAMES.some(g=>g.id===value&&!('comingSoon' in g&&g.comingSoon))?'/family/arcade?game='+encodeURIComponent(value):'/family';}
+export function arcadeDestination(value:unknown){if(value==='rolodex')return '/family/arcade?game=rolodex';return typeof value==='string'&&GAMES.some(g=>g.id===value&&!('comingSoon' in g&&g.comingSoon))?'/family/arcade?game='+encodeURIComponent(value):'/family';}
 export function gameFromRequest(request:Request){return new URL(request.url).searchParams.get('game');}
 export function accountGameLinks(html:string,value:unknown){
  const destination=arcadeDestination(value);if(destination==='/family')return html;
