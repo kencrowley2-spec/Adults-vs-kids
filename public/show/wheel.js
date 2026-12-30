@@ -25,7 +25,7 @@ const faces=tasks.map(([icon,name],i)=>{
 let pos=0,drag=null,busy=false,previous=-1,context,sound=true,last=0;
 function unlock(){if(sound&&window.AudioContext){context??=new AudioContext();context.resume()}}
 function tick(hz=550,d=.04){if(!sound||!context)return;const o=context.createOscillator(),v=context.createGain(),t=context.currentTime;o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(hz*.55,t+d);v.gain.setValueAtTime(.11,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(context.destination);o.start();o.stop(t+d)}
-$('audioWheel').onclick=e=>{sound=!sound;unlock();tick();e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.ariaLabel=sound?'Mute wheel sounds':'Enable wheel sounds';$('wave').setAttribute('d',sound?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6')};
+$('audioWheel').onclick=e=>{sound=!sound;if(!sound)stopIntro();unlock();tick();e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.ariaLabel=sound?'Mute wheel and Charlie':'Enable wheel and Charlie';$('wave').setAttribute('d',sound?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6')};
 function render(n){
  pos=n;reel.style.transform='translateZ(-51.51cqw) rotateX('+(-n*22.5)+'deg)';
  if(Math.round(n)!==last){last=Math.round(n);tick()}
@@ -33,20 +33,20 @@ function render(n){
 }
 render(0);
 function spin(speed=0){
- if(busy||drag)return;unlock();busy=true;$('spin').disabled=true;
+ if(busy||drag)return;stopIntro();host.disabled=true;unlock();busy=true;$('spin').disabled=true;
  let target;do{target=Math.floor(Math.random()*16)}while(target===previous);previous=target;
  const from=pos,to=Math.ceil((from-target)/16)*16+target+16*(speed>1?3:2),start=performance.now(),ms=reduce.matches?0:3150+Math.min(speed,2)*330;
  function frame(now){
  const f=ms?Math.max(0,Math.min(1,(now-start)/ms)):1;
  render(from+(to-from)*(1-(1-f)**3));if(f<1)return requestAnimationFrame(frame);
  render(target);tick(1150,.32);
- setTimeout(()=>{busy=false;$('spin').disabled=false;$('pickTitle').textContent=tasks[target][1];$('rulesText').textContent=tasks[target][3];reset();dialog.showModal()},reduce.matches?0:550)
+ setTimeout(()=>{busy=false;host.disabled=false;$('spin').disabled=false;$('pickTitle').textContent=tasks[target][1];$('rulesText').textContent=tasks[target][3];reset();dialog.showModal()},reduce.matches?0:550)
  }
  requestAnimationFrame(frame)
 }
 $('spin').onclick=()=>spin();
 drum.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();spin()}};
-drum.onpointerdown=e=>{if(busy||drag||e.button!==0)return;unlock();drum.setPointerCapture(e.pointerId);drag={id:e.pointerId,y:e.clientY,p:pos,t:performance.now(),step:drum.clientHeight/5}};
+drum.onpointerdown=e=>{if(busy||drag||e.button!==0)return;stopIntro();unlock();drum.setPointerCapture(e.pointerId);drag={id:e.pointerId,y:e.clientY,p:pos,t:performance.now(),step:drum.clientHeight/5}};
 drum.onpointermove=e=>{if(drag?.id===e.pointerId)render(drag.p+(e.clientY-drag.y)/drag.step)};
 drum.onpointerup=e=>{if(drag?.id!==e.pointerId)return;const d=drag;drag=null;spin(Math.abs(e.clientY-d.y)/Math.max(1,performance.now()-d.t))};
 drum.onlostpointercapture=drum.onpointercancel=e=>{if(drag?.id===e.pointerId){render(drag.p);drag=null}};
@@ -63,4 +63,47 @@ const cards=games.map(([key,name],i)=>{const a=document.createElement('a');a.hre
 function select(n){index=(n+9)%9;cards.forEach((a,i)=>{const d=(i-index+13)%9-4,s=Math.abs(d);a.style.transform='translateX(-50%) translateX('+d*67+'%) translateZ('+(-s*135)+'px) rotateY('+(-d*22)+'deg)';a.style.zIndex=5-s;a.style.opacity=s>2?0:1-s*.19;a.style.pointerEvents=s>2?'none':'auto';a.tabIndex=d?-1:0;a.setAttribute('aria-hidden',String(s>2));if(s)a.removeAttribute('aria-current');else a.setAttribute('aria-current','true')});$('play').href=cards[index].href;$('play').textContent='PLAY '+games[index][1].toUpperCase()+' →'}
 document.querySelectorAll('.choose button').forEach((b,i)=>b.onclick=()=>select(index+(i?1:-1)));
 $('deck').onpointerdown=e=>{x=e.clientX;swipe=false};$('deck').onpointerup=e=>{if(x!=null&&Math.abs(e.clientX-x)>35){swipe=true;select(index+(e.clientX<x?1:-1))}x=null};$('deck').onpointercancel=()=>x=null;select(0)
+const host=$('host'),intro=$('intro'),label=$('hostLabel'),actor=host.querySelector('.actor'),caption=document.querySelector('#wheel .bill p'),original=caption.textContent;
+// Mouth poses sampled from the final voice track every 62.5 ms.
+const poses='001121112222131111122222301122111101122211100000121112222211112213131000001111113111001113110111222100100122111322222110111100000001112101311221110000111122320222312101111111100011110122331012333313100001102211110012221310022211111111131112222222211100000000000000';
+const cues=[[0,'Welcome to Adults versus Kids!'],[2.94,'I’m your host, Charlie!'],[4.45,'This wheel is free, interactive, and has no advertisements!'],[8.14,'Adults and kids, it’s time to play against each other!'],[11,'Spin the wheel to start your free family challenges right away!']];
+let raf=0,active=false,played=false,version=0;
+function pose(mouth,present){
+ actor.style.backgroundPosition=(mouth*100/3)+'% '+(present?100:0)+'%';
+}
+function animateHost(){
+ if(!active)return;
+ const t=intro.currentTime;
+ const line=cues.filter(c=>t>=c[0]).pop()[1];
+ if(caption.textContent!==line)caption.textContent=line;
+ if(!reduce.matches)pose(Number(poses[Math.floor(t*16)]||0),t<2.85||t>=4.48&&t<8.14||t>=11);
+ raf=requestAnimationFrame(animateHost)
+}
+function stopIntro(){
+ version++;active=false;cancelAnimationFrame(raf);intro.pause();
+ host.classList.remove('speaking');caption.textContent=original;
+ label.textContent=played?'↻ Replay Charlie':'▶ Hear Charlie';
+ host.setAttribute('aria-label',played?'Replay Charlie’s welcome':'Play Charlie’s welcome');
+ pose(0,true)
+}
+function welcome(auto=false){
+ if(busy||drag||active||document.hidden)return;
+ const token=++version;
+ if(!sound)$('audioWheel').click();
+ active=true;intro.currentTime=0;
+ intro.play().then(()=>{
+  if(token!==version)return;
+  played=true;host.classList.add('speaking');
+  label.textContent='■ Stop intro';host.setAttribute('aria-label','Stop Charlie’s welcome');
+  animateHost()
+ }).catch(()=>{if(version!==token)return;stopIntro();if(!auto){caption.textContent='Welcome to Adults vs. Kids! Spin for a free, ad-free family challenge.'}})
+}
+host.onclick=()=>active?stopIntro():welcome();
+intro.onended=stopIntro;
+intro.onerror=()=>{if(active)stopIntro()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stopIntro()});
+new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&active)stopIntro()}).observe(host);
+window.addEventListener('pagehide',stopIntro);
+if(!reduce.matches&&!location.hash)welcome(true);
+
 })();

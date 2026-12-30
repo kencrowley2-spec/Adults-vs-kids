@@ -64,3 +64,32 @@
 .panel:before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 22%,#fff1 30%,transparent 43%,transparent 74%,#fff1 83%,transparent 94%);pointer-events:none}
 @media(min-width:1900px),(min-width:1100px) and (min-resolution:1.75dppx){#wheel{background-image:linear-gradient(90deg,#0008,#0004 39%,transparent 70%),url(stage4k.webp)}}
 @media(min-width:1850px){#wheel{height:min(46vw,1600px)}.rig{width:min(38vw,1340px)}.bill{max-width:1100px}.bill h1{font-size:min(8vw,285px)}.bill p,.kicker,#show #spin{font-size:min(1.5vw,52px)}}
+/* Charlie occupies the clear space between the game title and the left pointer. */
+#host{position:absolute;left:39%;bottom:4%;height:65%;aspect-ratio:3/4;transform:translateX(-50%);border:0;background:transparent;padding:0;z-index:2;touch-action:manipulation;color:white;cursor:pointer;pointer-events:none}
+#host:before{content:'';position:absolute;bottom:2%;left:16%;width:68%;height:6%;border-radius:50%;background:#000c;filter:blur(5px)}
+.actor{display:block;position:absolute;inset:0;background:url(charlie.webp) 0 100%/400% 200% no-repeat;filter:drop-shadow(0 4px 7px #0009);transform-origin:50% 96%;animation:readyHost 4s ease-in-out infinite;clip-path:polygon(24% 0,72% 0,70% 28%,100% 33%,100% 52%,70% 58%,76% 100%,20% 100%,20% 27%);pointer-events:auto}
+#host.speaking .actor{animation:presentHost 1.6s ease-in-out infinite}
+#hostLabel{position:absolute;top:99%;left:50%;transform:translate(-50%,-50%);background:#0b0906;border:1px solid #ffd000;border-radius:24px;padding:7px 14px;font:bold clamp(12px,1vw,22px) Arial;white-space:nowrap;color:#ffe26a;pointer-events:auto;box-shadow:0 3px 12px #0008}
+#host:hover #hostLabel,#host:focus-visible #hostLabel{background:var(--y);color:#111}
+@keyframes readyHost{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg) translateY(-.4%)}}
+@keyframes presentHost{0%,100%{transform:rotate(-1.1deg)}35%{transform:rotate(1.5deg)}63%{transform:rotate(.5deg)}}
+#wheel .bill p{min-height:3em;display:grid;place-items:center}
+@media(min-width:761px){
+ #wheel{justify-content:space-between;gap:0;padding:0 10% 0 3%}
+ #wheel .bill{width:33%;z-index:1}
+ #wheel .bill h1{font-size:min(7.6vw,280px)}
+ #wheel .bill p{font-size:clamp(16px,1.36vw,50px);min-height:4.4em;margin-bottom:3%}
+ #wheel .hint{left:99%;top:14%;width:24%;font-size:3.8cqw}
+ #host{height:min(68%,32vw)}
+}
+@media(min-width:761px) and (max-width:1000px){#wheel{padding-right:8%}#wheel .go{padding:10px 1.3em}#wheel .hint{font-size:3.7cqw;left:96%;font-size:3.25cqw}#wheel .bill p{font-size:15px;min-height:6em}#host{bottom:8%}}
+@media(max-width:760px){
+ #wheel{padding-bottom:106px;gap:12px}
+ #wheel .rig{width:min(68vw,45svh,360px);margin-left:min(23vw,136px)}
+ #wheel .bill p{max-width:min(92vw,350px)}
+ #host{height:auto;width:min(39vw,205px);bottom:99px;left:calc(50% - min(34vw,183px))}
+ #hostLabel{font-size:clamp(11px,3vw,14px);padding:9px 7px}
+ #wheel #spin{bottom:24px}
+}
+@media(max-width:365px){#show #spin{padding:10px 13px}#spin span:after{font-size:16px}#audioWheel{right:2%}}
+@media(prefers-reduced-motion:reduce){#host .actor,#host.speaking .actor{animation:none}}
