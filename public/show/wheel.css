@@ -93,3 +93,7 @@
 }
 @media(max-width:365px){#show #spin{padding:10px 13px}#spin span:after{font-size:16px}#audioWheel{right:2%}}
 @media(prefers-reduced-motion:reduce){#host .actor,#host.speaking .actor{animation:none}}
+
+#host .actor.waving{background-image:url(wave.webp);clip-path:inset(0 0 0 5%);animation:none;pointer-events:none;transition:translate 145ms linear}
+#host:after{content:"";position:absolute;inset:1% 26% 5% 24%;pointer-events:auto}
+#hostLabel{z-index:1}

@@ -33,7 +33,7 @@ function render(n){
 }
 render(0);
 function spin(speed=0){
- if(busy||drag)return;stopIntro();host.disabled=true;unlock();busy=true;$('spin').disabled=true;
+ if(busy||drag)return;stopIntro();host.disabled=true;unlock();busy=true;greet(true);$('spin').disabled=true;
  let target;do{target=Math.floor(Math.random()*16)}while(target===previous);previous=target;
  const from=pos,to=Math.ceil((from-target)/16)*16+target+16*(speed>1?3:2),start=performance.now(),ms=reduce.matches?0:3150+Math.min(speed,2)*330;
  function frame(now){
@@ -71,6 +71,45 @@ let raf=0,active=false,played=false,version=0;
 function pose(mouth,present){
  actor.style.backgroundPosition=(mouth*100/3)+'% '+(present?100:0)+'%';
 }
+// Full-body poses use the same shoe baseline as the speaking frames.
+// Place the leading foot first, then bring the trailing foot across.
+const welcomeArt=new Image();
+let gestureFrame=0,ready=false,lastWave=-Infinity;
+const sequence=[
+ [0,0,-8],[150,1,-5],[300,2,1],[480,3,11],
+ [650,4,13],[820,5,10],[990,4,13],[1160,5,10],
+ [1330,4,13],[1510,3,11],[1680,2,1],[1840,6,0],[2020,7,0]
+];
+function settleHost(){
+ cancelAnimationFrame(gestureFrame);gestureFrame=0;
+ actor.classList.remove('waving');actor.style.removeProperty('translate');
+ if(!active)pose(0,true);
+}
+function greet(celebrate=false){
+ if(!ready||active||gestureFrame||reduce.matches||document.hidden||dialog.open||(!celebrate&&(busy||drag||performance.now()-lastWave<5500)))return;
+ const start=performance.now();lastWave=start;
+ let frame=-1;
+ function move(now){
+  const elapsed=now-start;
+  if(active||elapsed>=2320||reduce.matches||document.hidden||dialog.open)return settleHost();
+  let next=frame;
+  while(next+1<sequence.length&&elapsed>=sequence[next+1][0])next++;
+  if(next>=0&&next!==frame){
+   frame=next;
+   const [,sprite,x]=sequence[frame];
+   actor.classList.add('waving');
+   actor.style.backgroundPosition=(sprite%4*100/3)+'% '+(sprite>3?100:0)+'%';
+   actor.style.translate=(x*(innerWidth <= 760 ? 0.68 : 1))+'% 0';
+  }
+  gestureFrame=requestAnimationFrame(move)
+ }
+ gestureFrame=requestAnimationFrame(move)
+}
+welcomeArt.onload=()=>{ready=true;if(!played&&!location.hash)greet()};
+welcomeArt.src='/show/wave.webp';
+host.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')greet()});
+host.addEventListener('focus',()=>{if(host.matches(':focus-visible'))greet()});
+
 function animateHost(){
  if(!active)return;
  const t=intro.currentTime;
@@ -80,30 +119,29 @@ function animateHost(){
  raf=requestAnimationFrame(animateHost)
 }
 function stopIntro(){
- version++;active=false;cancelAnimationFrame(raf);intro.pause();
+ settleHost();version++;active=false;cancelAnimationFrame(raf);intro.pause();
  host.classList.remove('speaking');caption.textContent=original;
  label.textContent=played?'↻ Replay Charlie':'▶ Hear Charlie';
  host.setAttribute('aria-label',played?'Replay Charlie’s welcome':'Play Charlie’s welcome');
  pose(0,true)
 }
-function welcome(auto=false){
+function welcome(){
  if(busy||drag||active||document.hidden)return;
  const token=++version;
  if(!sound)$('audioWheel').click();
- active=true;intro.currentTime=0;
+ settleHost();active=true;intro.currentTime=0;
  intro.play().then(()=>{
   if(token!==version)return;
   played=true;host.classList.add('speaking');
   label.textContent='■ Stop intro';host.setAttribute('aria-label','Stop Charlie’s welcome');
   animateHost()
- }).catch(()=>{if(version!==token)return;stopIntro();if(!auto){caption.textContent='Welcome to Adults vs. Kids! Spin for a free, ad-free family challenge.'}})
+ }).catch(()=>{if(version!==token)return;stopIntro();caption.textContent='Welcome to Adults vs. Kids! Spin for a free, ad-free family challenge.'})
 }
 host.onclick=()=>active?stopIntro():welcome();
-intro.onended=stopIntro;
+intro.onended=()=>{stopIntro();greet(true)};
 intro.onerror=()=>{if(active)stopIntro()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stopIntro()});
 new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&active)stopIntro()}).observe(host);
 window.addEventListener('pagehide',stopIntro);
-if(!reduce.matches&&!location.hash)welcome(true);
 
 })();
