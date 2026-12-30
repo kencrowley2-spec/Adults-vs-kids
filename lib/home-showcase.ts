@@ -1,7 +1,7 @@
 import {enrichPublicHtml} from './seo';
 
 export function homeShowcase(dialogs:string){
-return enrichPublicHtml(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>Adults vs. Kids | Family Games &amp; Entertainment</title><meta name="description" content="Play, compete, laugh and connect with Adults vs. Kids. Explore featured Arcade Rolodex games, the All-Access Club, family challenges and paperback activity books."><link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/landing.css?v=16"><link rel="stylesheet" href="/home-showcase.css?v=12"><link rel="stylesheet" href="/landing-quiz.css?v=1"><link rel="stylesheet" href="/show/wheel.css?v=3"><script defer src="/show/wheel.js?v=3"></script></head><body class="showcase"><header id="top"><a href="/"><img width="170" height="70" src="/assets/brand-logo.jpg" alt="Adults vs Kids"></a>
+return enrichPublicHtml(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>Adults vs. Kids | Family Games &amp; Entertainment</title><meta name="description" content="Play, compete, laugh and connect with Adults vs. Kids. Explore featured Arcade Rolodex games, the All-Access Club, family challenges and paperback activity books."><link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/landing.css?v=16"><link rel="stylesheet" href="/home-showcase.css?v=12"><link rel="stylesheet" href="/landing-quiz.css?v=1"><link rel="stylesheet" href="/show/wheel.css?v=4"><script defer src="/show/wheel.js?v=4"></script></head><body class="showcase"><header id="top"><a href="/"><img width="170" height="70" src="/assets/brand-logo.jpg" alt="Adults vs Kids"></a>
 <nav><a href="#wheel">Challenge Wheel</a><a href="#arcade">Arcade</a><a href="#books">Books</a><a href="/all-access-club">Clubhouse</a><a href="/merch">Shop</a></nav>
 <a class="login" href="/login">Log in</a><button id="sectionMenuToggle" aria-label="Open menu" aria-controls="sectionMenu" aria-expanded="false">☰</button></header>
 <main id="show">
@@ -10,8 +10,8 @@ return enrichPublicHtml(`<!doctype html><html lang="en"><head><meta charset="utf
 <h1>SPIN THE<br><em>WHEEL!</em></h1>
 <p>One spin picks your family’s next challenge. Who’s got it, adults or kids?</p>
 <button id="spin" class="go"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 11a9 9 0 1 0-2 7M21 3v8h-8"/></svg> <span>SPIN NOW</span></button></div>
-<button id="host" type="button" aria-label="Play Charlie’s welcome" aria-describedby="introText">
-<span class="actor" aria-hidden="true"></span><span id="hostLabel">▶ Hear Charlie</span></button>
+<button id="host" type="button" aria-label="Unmute Charlie and play his welcome" aria-describedby="introText">
+<span class="actor" aria-hidden="true"></span><span class="callout" aria-hidden="true">Hey, unmute me!</span><span id="hostLabel">▶ Unmute me</span></button>
 <span class="sr-only" id="introText">Welcome to Adults versus Kids! I’m your host, Charlie! This wheel is free, interactive, and has no advertisements! Adults and kids, it’s time to play against each other! Spin the wheel to start your free family challenges right away!</span>
 <audio id="intro" preload="auto" src="/show/welcome.mp3?v=3"></audio>
 <div class="rig">

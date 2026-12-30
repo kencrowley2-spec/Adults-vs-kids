@@ -80,18 +80,58 @@ const sequence=[
  [650,4,13],[820,5,10],[990,4,13],[1160,5,10],
  [1330,4,13],[1510,3,11],[1680,2,1],[1840,6,0],[2020,7,0]
 ];
+// The invitation is silent. The only way to start the recording is a user gesture.
+const pointingArt=new Image();
+let canPoint=false,invited=false,dismissed=false;
+const mime=[
+ [0,2],[170,0],[370,2],[500,3],
+ [600,4],[735,7],[835,5],[995,6],[1110,7],[1230,2],
+ [1500,3],[1680,6],[1990,7],[2220,2]
+];
+function invite(){
+ if(!canPoint||dismissed||played||active||busy||drag||gestureFrame||document.hidden||dialog.open)return;
+ invited=true;
+ host.classList.add('inviting');
+ actor.classList.add('pointing');
+ if(reduce.matches){actor.style.translate="8.4% 0";pose(3,true);return}
+ const start=performance.now();
+ let frame=-1;
+ function step(now){
+  const elapsed=now-start;
+  if(elapsed>=2600||active||busy||document.hidden||dialog.open||reduce.matches)return settleHost();
+  let next=frame;
+  while(next+1<mime.length&&elapsed>=mime[next+1][0])next++;
+  if(next!==frame){
+   frame=next;
+   const sprite=mime[frame][1];
+   actor.style.translate=sprite%4===0?"0 0":"8.4% 0";
+   pose(sprite%4,sprite>3);
+   host.classList.toggle('jab',sprite>3);
+  }
+  gestureFrame=requestAnimationFrame(step)
+ }
+ gestureFrame=requestAnimationFrame(step)
+}
+pointingArt.onload=()=>{
+ canPoint=true;
+ if(!location.hash&&(reduce.matches||(!gestureFrame&&ready&&!invited)))invite()
+};
+pointingArt.src='/show/point.webp';
+
 function settleHost(){
+ host.classList.remove("inviting","jab");actor.classList.remove("pointing");
  cancelAnimationFrame(gestureFrame);gestureFrame=0;
  actor.classList.remove('waving');actor.style.removeProperty('translate');
  if(!active)pose(0,true);
 }
 function greet(celebrate=false){
- if(!ready||active||gestureFrame||reduce.matches||document.hidden||dialog.open||(!celebrate&&(busy||drag||performance.now()-lastWave<5500)))return;
+ if(!ready||host.classList.contains("inviting")||active||gestureFrame||reduce.matches||document.hidden||dialog.open||(!celebrate&&(busy||drag||performance.now()-lastWave<5500)))return;
  const start=performance.now();lastWave=start;
  let frame=-1;
  function move(now){
   const elapsed=now-start;
-  if(active||elapsed>=2320||reduce.matches||document.hidden||dialog.open)return settleHost();
+  if(elapsed>=2280){settleHost();if(!celebrate&&!invited)invite();return}
+  if(active||reduce.matches||document.hidden||dialog.open)return settleHost();
   let next=frame;
   while(next+1<sequence.length&&elapsed>=sequence[next+1][0])next++;
   if(next>=0&&next!==frame){
@@ -105,7 +145,8 @@ function greet(celebrate=false){
  }
  gestureFrame=requestAnimationFrame(move)
 }
-welcomeArt.onload=()=>{ready=true;if(!played&&!location.hash)greet()};
+welcomeArt.onload=()=>{ready=true;if(!played&&!dismissed&&!location.hash)greet()};
+welcomeArt.onerror=()=>{ready=true;if(!location.hash)invite()};
 welcomeArt.src='/show/wave.webp';
 host.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')greet()});
 host.addEventListener('focus',()=>{if(host.matches(':focus-visible'))greet()});
@@ -119,7 +160,7 @@ function animateHost(){
  raf=requestAnimationFrame(animateHost)
 }
 function stopIntro(){
- settleHost();version++;active=false;cancelAnimationFrame(raf);intro.pause();
+ dismissed=true;settleHost();version++;active=false;cancelAnimationFrame(raf);intro.pause();
  host.classList.remove('speaking');caption.textContent=original;
  label.textContent=played?'↻ Replay Charlie':'▶ Hear Charlie';
  host.setAttribute('aria-label',played?'Replay Charlie’s welcome':'Play Charlie’s welcome');
@@ -127,8 +168,9 @@ function stopIntro(){
 }
 function welcome(){
  if(busy||drag||active||document.hidden)return;
- const token=++version;
+ dismissed=true;
  if(!sound)$('audioWheel').click();
+ const token=++version;
  settleHost();active=true;intro.currentTime=0;
  intro.play().then(()=>{
   if(token!==version)return;

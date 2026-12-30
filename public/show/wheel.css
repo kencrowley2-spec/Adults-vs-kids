@@ -97,3 +97,15 @@
 #host .actor.waving{background-image:url(wave.webp);clip-path:inset(0 0 0 5%);animation:none;pointer-events:none;transition:translate 145ms linear}
 #host:after{content:"";position:absolute;inset:1% 26% 5% 24%;pointer-events:auto}
 #hostLabel{z-index:1}
+#host .actor.pointing{background-image:url(point.webp);clip-path:inset(0 8%);animation:none}
+#host .callout{display:none}
+#host.inviting .callout{display:block;position:absolute;pointer-events:auto;bottom:103%;left:50%;transform:translateX(-50%) rotate(-5deg);white-space:nowrap;background:white;color:#100d05;border:3px solid #100d05;box-shadow:0 4px 0 #100d05,0 7px 18px #0009;border-radius:24px;padding:.45em .85em;font:clamp(17px,1.65vw,46px)/1.15 pen,Arial,sans-serif}
+.callout:before,.callout:after{content:'';position:absolute;top:100%;left:40%;border:solid transparent;border-width:16px 2px 0 18px;border-top-color:#100d05}
+.callout:after{margin-top:-4px;border-top-color:white}
+#host.inviting #hostLabel{background:#ffd000;color:black;border-color:#fff3aa;box-shadow:0 0 0 3px #0b0906,0 0 20px #ffd00088}
+#host.jab #hostLabel{box-shadow:0 0 0 3px #090909,0 0 0 6px #ffe16b,0 0 26px #ffd000}
+@media(max-width:760px){
+ #host.inviting .callout{font-size:clamp(11px,3.45vw,17px);padding:.55em .65em;border-width:2px;left:49%;bottom:105%;white-space:normal;width:70%;max-width:115px}
+ #hostLabel{font-size:clamp(11px,3vw,14px)}
+}
+@media(max-height:500px) and (max-width:760px){#host.inviting .callout{bottom:97%;left:31%}#host{width:29vw}}
