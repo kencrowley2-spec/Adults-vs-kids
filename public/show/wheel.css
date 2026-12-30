@@ -109,3 +109,26 @@
  #hostLabel{font-size:clamp(11px,3vw,14px)}
 }
 @media(max-height:500px) and (max-width:760px){#host.inviting .callout{bottom:97%;left:31%}#host{width:29vw}}
+#show #picked{padding:30px 23px 18px;max-height:94svh;overflow:auto;overscroll-behavior:contain}
+.callHead{display:flex;align-items:center;justify-content:center;gap:16px;text-align:left;margin:0 16px 16px 0}
+#speaker{position:relative;overflow:hidden;flex:none;width:84px;aspect-ratio:1;border-radius:100%;border:3px solid var(--y);background:radial-gradient(#ffc329,#6e3705);box-shadow:0 3px 8px #000}
+#speaker i{display:block;position:absolute;width:218%;aspect-ratio:3/4;left:-55%;top:-2%;background:url(charlie.webp) 66.6667% 0/400% 200% no-repeat}
+#picked.narrating #speaker{box-shadow:0 0 0 4px #ffc40042,0 0 25px #ffbb004a}
+#picked .callHead small{letter-spacing:1.3px;font:700 11px Arial}
+#picked .callHead h2{margin:4px 0 0;font-size:clamp(29px,8.6vw,40px)}
+#show #picked .callButtons{display:flex;gap:8px;justify-content:center;margin:14px 0 0}
+#show #picked .callButtons button:not(.go){margin:0;padding:10px 12px;border-radius:24px;border:1px solid #ffffff50;color:#fff;font:700 14px Arial;min-height:42px}
+#show #picked .callButtons #rulesVoice{color:var(--y);border-color:#ffd000a0;background:#ffd00010}
+#show #picked .callButtons button:disabled{opacity:.45;cursor:default}
+#callStatus{display:block;font:bold 12px/18px Arial;color:#ffde70;min-height:18px;margin-top:5px}
+#picked output{margin:0 0 10px;font-size:48px;line-height:1.15}
+@media(max-width:500px),(max-height:660px){
+ #show #picked{padding:30px 14px 15px}
+ #picked .callHead{gap:10px;margin-bottom:10px}
+ #picked .callHead small{font-size:10px;letter-spacing:.5px}
+ #speaker{width:66px}
+ #picked p{font-size:16px;line-height:1.4}
+ #show #picked .callButtons button:not(.go){font-size:13px;padding:8px 10px}
+ #picked output{font-size:40px}
+ #show #picked #begin{padding:9px 28px}
+}

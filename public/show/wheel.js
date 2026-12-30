@@ -3,18 +3,18 @@ const $=id=>document.getElementById(id),drum=$('drum'),reel=$('reel'),dialog=$('
 const tasks=[
 ['🏀','Paper Hoops',60,'Put a basket three big steps away. Each player gets one minute to sink as many crumpled paper shots as possible. Switch shooters and reset the timer. Most baskets wins!'],
 ['💃','Dance Battle',30,'One player starts with a dance move. Copy it and add one of your own. Keep swapping. The first player to forget a move loses. Finish the clock together for a team win!'],
-['🧦','Sock Toss',45,'Set out two bowls, one near and one far. Toss rolled socks for one or three points. Each player gets a timed turn. Highest score wins.'],
-['😂','Don’t Laugh',30,'Face off. One player makes silly faces and sounds while the other tries to stay serious. No touching! Swap roles. Whoever holds out longer wins.'],
+['🧦','Sock Toss',45,'Set out two bowls, one near and one far. Toss rolled socks. The near bowl is worth one point and the far bowl is worth three. Each player gets a timed turn. Highest score wins.'],
+['😂','Don’t Laugh',30,'Face off. One player makes silly faces and sounds while the other tries to stay serious. No touching! Pause the clock at the first laugh. Reset and swap roles. Whoever holds out longer wins.'],
 ['🥤','Cup Tower',45,'Give each team six plastic cups. Stack a 3–2–1 pyramid, then nest them again. Count each full build and collapse. Most cycles wins.'],
-['🧊','Freeze Frame',30,'One player calls out scenes like “surfing penguin” or “alien at the dentist.” Everyone freezes in character. Change scenes every five seconds. Last statue standing wins.'],
+['🧊','Freeze Frame',30,'One player calls out scenes like “surfing penguin” or “alien at the dentist.” Everyone freezes in character. Change scenes every five seconds. Move between calls and you’re out. Last statue standing wins.'],
 ['🤖','Robot Replay',45,'One player makes a robot sound and a movement. The next repeats both and adds a new pair. Keep building the sequence. Can you get to six before time runs out?'],
 ['✈️','Air Show',60,'Each person folds a paper airplane before time runs out. Then launch from the same line into an empty space. Farthest flight wins.'],
-['🎨','Blind Sketch',30,'Draw a cat wearing a crown with your eyes closed. Open up at the buzzer. Score one point each for two ears, whiskers, a tail and a crown touching the head.'],
+['🎨','Blind Sketch',30,'Draw a cat wearing a crown with your eyes closed. Open up at the buzzer. Score one point each for two ears, whiskers, a tail and a crown touching the head. Highest score wins!'],
 ['🐒','Silent Zoo',45,'Take turns acting out animals without making a sound. Each correct guess earns the family a point. Can you get five?'],
-['🎯','Bullseye',30,'Lay a towel on the floor and put a paper plate in the middle. Toss rolled socks from three steps away. Score three on the plate and one on the towel. Reset for each player.'],
+['🎯','Bullseye',30,'Lay a towel on the floor and put a paper plate in the middle. Toss rolled socks from three steps away. Score three on the plate and one on the towel. Reset for each player. Highest score wins!'],
 ['🍕','Pizza Panic',30,'Take turns naming a new pizza topping, real or ridiculous. No repeats! If everyone keeps going to the buzzer, build your wildest pretend pizza together.'],
 ['🦁','Roar Off',30,'Take turns roaring like a sleepy lion, a tiny lion and a lion who just stepped in pudding. Anyone who laughs gives the other team a point. High score wins.'],
-['👑','Crown Walk',45,'Balance a folded washcloth on your head. Walk between two marks three steps apart. Count one point per trip without a drop. Reset for each player.'],
+['👑','Crown Walk',45,'Balance a folded washcloth on your head. Walk between two marks three steps apart. Count one point per trip without a drop. Reset for each player. Most points wins!'],
 ['💨','Puff Race',30,'Give each player a paper ball and a lane on a table. Hands behind backs! Blow your ball across the finish line. First across or closest at the buzzer wins.'],
 ['🎳','Sock Bowling',60,'Stand six empty plastic bottles in a triangle. Roll a sock ball to knock them down. Reset after each roll. Count fallen pins during each player’s minute. Most pins wins.']
 ];
@@ -25,7 +25,7 @@ const faces=tasks.map(([icon,name],i)=>{
 let pos=0,drag=null,busy=false,previous=-1,context,sound=true,last=0;
 function unlock(){if(sound&&window.AudioContext){context??=new AudioContext();context.resume()}}
 function tick(hz=550,d=.04){if(!sound||!context)return;const o=context.createOscillator(),v=context.createGain(),t=context.currentTime;o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(hz*.55,t+d);v.gain.setValueAtTime(.11,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(context.destination);o.start();o.stop(t+d)}
-$('audioWheel').onclick=e=>{sound=!sound;if(!sound)stopIntro();unlock();tick();e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.ariaLabel=sound?'Mute wheel and Charlie':'Enable wheel and Charlie';$('wave').setAttribute('d',sound?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6')};
+$('audioWheel').onclick=e=>{sound=!sound;if(!sound){stopIntro();setMic(false)}else setMic(true);unlock();tick();e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.ariaLabel=sound?'Mute wheel and Charlie':'Enable wheel and Charlie';$('wave').setAttribute('d',sound?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6')};
 function render(n){
  pos=n;reel.style.transform='translateZ(-51.51cqw) rotateX('+(-n*22.5)+'deg)';
  if(Math.round(n)!==last){last=Math.round(n);tick()}
@@ -34,13 +34,13 @@ function render(n){
 render(0);
 function spin(speed=0){
  if(busy||drag)return;stopIntro();host.disabled=true;unlock();busy=true;greet(true);$('spin').disabled=true;
- let target;do{target=Math.floor(Math.random()*16)}while(target===previous);previous=target;
+ let target;do{target=Math.floor(Math.random()*16)}while(target===previous);previous=target;if(mic&&sound)prepareCall(target);
  const from=pos,to=Math.ceil((from-target)/16)*16+target+16*(speed>1?3:2),start=performance.now(),ms=reduce.matches?0:3150+Math.min(speed,2)*330;
  function frame(now){
  const f=ms?Math.max(0,Math.min(1,(now-start)/ms)):1;
  render(from+(to-from)*(1-(1-f)**3));if(f<1)return requestAnimationFrame(frame);
  render(target);tick(1150,.32);
- setTimeout(()=>{busy=false;host.disabled=false;$('spin').disabled=false;$('pickTitle').textContent=tasks[target][1];$('rulesText').textContent=tasks[target][3];reset();dialog.showModal()},reduce.matches?0:550)
+ setTimeout(()=>{busy=false;host.disabled=false;$('spin').disabled=false;$('pickTitle').textContent=tasks[target][1];$('rulesText').textContent=tasks[target][3];hasHeard=false;reset();dialog.showModal();dialog.scrollTop=0;callControls();if(mic&&sound)explain()},reduce.matches?0:550)
  }
  requestAnimationFrame(frame)
 }
@@ -52,11 +52,11 @@ drum.onpointerup=e=>{if(drag?.id!==e.pointerId)return;const d=drag;drag=null;spi
 drum.onlostpointercapture=drum.onpointercancel=e=>{if(drag?.id===e.pointerId){render(drag.p);drag=null}};
 let remaining,end,interval;
 function display(){const s=Math.ceil(remaining/1000);$('watch').textContent=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Time’s up!'}
-function stop(){clearInterval(interval);end=0}
+function stop(){clearInterval(interval);end=0;rulesVoice.disabled=false}
 function reset(){stop();remaining=tasks[previous][2]*1000;$('begin').textContent='START TIMER';display()}
 function update(){const old=Math.ceil(remaining/1000);remaining=Math.max(0,end-Date.now());display();if(!remaining){stop();tick(970,.7);$('begin').textContent='PLAY AGAIN'}else if(old!==Math.ceil(remaining/1000)&&remaining<=5000)tick()}
-$('begin').onclick=()=>{unlock();if(end){update();if(end){stop();$('begin').textContent='RESUME'}return}if(!remaining)reset();end=Date.now()+remaining;interval=setInterval(update,100);$('begin').textContent='PAUSE'};
-$('resetRound').onclick=reset;$('exitPick').onclick=()=>dialog.close();dialog.onclose=stop;$('again').onclick=()=>{dialog.close();spin()};
+$('begin').onclick=()=>{stopCall();unlock();if(end){update();if(end){stop();$('begin').textContent='RESUME'}return}if(!remaining)reset();end=Date.now()+remaining;rulesVoice.disabled=true;interval=setInterval(update,100);$('begin').textContent='PAUSE'};
+$('resetRound').onclick=()=>{stopCall();reset()};$('exitPick').onclick=()=>dialog.close();dialog.onclose=()=>{stopCall();stop()};$('again').onclick=()=>{stopCall();stop();dialog.close();spin()};
 const games=[['ghostline','Ghostline GT'],['claw','The Claw'],['lava','Floor Is Lava'],['faces','Mystery Face Showdown'],['mole','Whack-a-Mole 2.0'],['memory','Memory Match'],['draw','Draw It!'],['maze','Maze Dash'],['flex','Flex Off!']];
 let index=0,x,swipe=false;
 const cards=games.map(([key,name],i)=>{const a=document.createElement('a');a.href='/family/arcade?game='+key;const img=new Image();img.alt=name;img.loading='lazy';img.draggable=false;img.src='/assets/'+(['ghostline','flex'].includes(key)?'display/'+key+'-cover':'featured/'+key)+'.webp';a.append(img);$('deck').append(a);a.onclick=e=>{if(swipe||index!==i){e.preventDefault();if(!swipe)select(i)}};return a});
@@ -162,14 +162,95 @@ function animateHost(){
 function stopIntro(){
  dismissed=true;settleHost();version++;active=false;cancelAnimationFrame(raf);intro.pause();
  host.classList.remove('speaking');caption.textContent=original;
- label.textContent=played?'↻ Replay Charlie':'▶ Hear Charlie';
- host.setAttribute('aria-label',played?'Replay Charlie’s welcome':'Play Charlie’s welcome');
+ label.textContent=mic?'↻ Replay Charlie':'▶ Unmute me';
+ host.setAttribute('aria-label',mic?'Replay Charlie’s welcome':'Unmute Charlie and play his welcome');
  pose(0,true)
 }
+// Charlie speaks only after a family opts in. The wheel's clicks can play independently.
+const rulesVoice=$('rulesVoice'),speaker=$('speaker').querySelector('i'),status=$('callStatus');
+let mic=false,callId=0,source=null,mouthFrame=0,reading=false,loaded=null,hasHeard=false;
+function prepareCall(index){
+ if(!context)return;
+ if(loaded?.index===index)return loaded.promise;
+ const promise=fetch('/show/calls/'+index+'.mp3').then(response=>{
+  if(!response.ok)throw Error('Challenge audio unavailable');
+  return response.arrayBuffer()
+ }).then(bytes=>context.decodeAudioData(bytes)).catch(()=>{
+  if(loaded?.index===index)loaded=null;
+  return null
+ });
+ loaded={index,promise};
+ return promise
+}
+function callControls(){
+ rulesVoice.textContent=reading?'■ Stop rules':hasHeard?'↻ Replay rules':'▶ Hear rules';
+ $('roundMute').textContent=mic&&sound?'Mute Charlie':'Unmute Charlie';
+ $('roundMute').setAttribute('aria-pressed',String(mic&&sound));
+ dialog.classList.toggle('narrating',reading);
+ rulesVoice.disabled=!!end;
+}
+function stopCall(){
+ callId++;reading=false;
+ cancelAnimationFrame(mouthFrame);
+ if(source){source.onended=null;source.stop();source.disconnect();source=null}
+ status.textContent='';
+ speaker.style.backgroundPosition='66.6667% 0';
+ callControls()
+}
+function allowCharlie(){
+ if(!sound)$('audioWheel').click();
+ mic=true;unlock();
+}
+function setMic(value){
+ mic=value;
+ if(!mic)stopCall();
+ label.textContent=mic?'↻ Replay Charlie':'▶ Unmute me';
+ host.setAttribute('aria-label',mic?'Replay Charlie’s welcome':'Unmute Charlie and play his welcome');
+ callControls()
+}
+async function explain(){
+ if(!dialog.open||document.hidden||!mic||!sound||end)return;
+ stopCall();reading=true;callControls();
+ const id=callId,index=previous;
+ status.textContent='Getting ready…';
+ const buffer=await prepareCall(index);
+ if(id!==callId||!dialog.open||document.hidden||index!==previous||!mic||!sound||end)return;
+ if(!buffer||context.state!=='running'){
+  stopCall();status.textContent='Tap Hear rules to retry';return
+ }
+ source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);
+ const data=buffer.getChannelData(0),start=context.currentTime;
+ function talk(){
+  if(id!==callId)return;
+  const t=context.currentTime-start,at=Math.floor(t*buffer.sampleRate);
+  let power=0,changes=0;
+  for(let k=at;k<Math.min(at+1400,data.length);k++){
+   power+=data[k]*data[k];
+   if(data[k]*data[k-1]<0)changes++
+  }
+  const mouth=power<.48?0:changes<23&&power>8?3:power>16?2:1;
+  speaker.style.backgroundPosition=mouth*100/3+'% 0';
+  mouthFrame=requestAnimationFrame(talk)
+ }
+ source.onended=()=>{if(id===callId)stopCall()};
+ source.start();hasHeard=true;status.textContent='Charlie is hosting';
+ if(!reduce.matches)talk()
+}
+rulesVoice.onclick=()=>{
+ if(reading){stopCall();return}
+ allowCharlie();setMic(true);explain()
+};
+$('roundMute').onclick=()=>{
+ if(mic&&sound){setMic(false);return}
+ allowCharlie();setMic(true);if(!end)explain()
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCall()});
+window.addEventListener('pagehide',stopCall);
+
 function welcome(){
  if(busy||drag||active||document.hidden)return;
  dismissed=true;
- if(!sound)$('audioWheel').click();
+ allowCharlie();
  const token=++version;
  settleHost();active=true;intro.currentTime=0;
  intro.play().then(()=>{
