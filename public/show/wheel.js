@@ -25,7 +25,7 @@ const faces=tasks.map(([icon,name],i)=>{
 let pos=0,drag=null,busy=false,previous=-1,context,sound=true,last=0;
 function unlock(){if(sound&&window.AudioContext){context??=new AudioContext();context.resume()}}
 function tick(hz=550,d=.04){if(!sound||!context)return;const o=context.createOscillator(),v=context.createGain(),t=context.currentTime;o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(hz*.55,t+d);v.gain.setValueAtTime(.11,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(context.destination);o.start();o.stop(t+d)}
-$('audioWheel').onclick=e=>{sound=!sound;if(!sound){stopIntro();setMic(false)}else setMic(true);unlock();tick();e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.ariaLabel=sound?'Mute wheel and Charlie':'Enable wheel and Charlie';$('wave').setAttribute('d',sound?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6')};
+$('audioWheel').onclick=e=>{sound=!sound;if(!sound){silenceRound();stopIntro();setMic(false)}else setMic(true);unlock();tick();e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.ariaLabel=sound?'Mute wheel and Charlie':'Enable wheel and Charlie';$('wave').setAttribute('d',sound?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6')};
 function render(n){
  pos=n;reel.style.transform='translateZ(-51.51cqw) rotateX('+(-n*22.5)+'deg)';
  if(Math.round(n)!==last){last=Math.round(n);tick()}
@@ -34,7 +34,7 @@ function render(n){
 render(0);
 const measure=name=>window.dispatchEvent(new CustomEvent('avk:wheel',{detail:name}));
 function openRound(target){
- busy=false;host.disabled=false;$('spin').disabled=false;$('pickTitle').textContent=tasks[target][1];$('rulesText').textContent=tasks[target][3];hasHeard=false;reset();dialog.showModal();dialog.scrollTop=0;callControls();if(mic&&sound)explain()
+ busy=false;host.disabled=false;$('spin').disabled=false;$('pickTitle').textContent=tasks[target][1];$('rulesText').textContent=tasks[target][3];hasHeard=false;prepareRound();reset();dialog.showModal();dialog.scrollTop=0;callControls();if(mic&&sound)explain()
 }
 document.querySelectorAll('#wheel-guide button[data-challenge]').forEach(button=>{
  const i=Number(button.dataset.challenge);
@@ -106,6 +106,50 @@ function say(key,after){
  node.onended=()=>{if(cueNode!==node)return;hush();if(after)say(after)};
  node.start(0,from,to-from);if(!reduce.matches)lip()
 }
+let roundBuffer,loadingRound,bed,level,finishVoice;
+const horns=new Set();
+function prepareRound(){
+ if(!sound||!context||roundBuffer||loadingRound)return;
+ loadingRound=fetch('/show/round-v1.mp3').then(r=>{
+  if(!r.ok)throw Error('Round music unavailable');
+  return r.arrayBuffer()
+ }).then(data=>context.decodeAudioData(data)).then(buffer=>{
+  roundBuffer=buffer;playRound()
+ }).catch(()=>{}).finally(()=>loadingRound=null)
+}
+function playRound(){
+ if(!sound||!roundBuffer||bed||phase!=='running'||!end||document.hidden||!dialog.open)return;
+ const left=(end-performance.now())/1000;
+ if(left<=0)return;
+ const elapsed=Math.max(0,tasks[previous][2]-left);
+ bed=context.createBufferSource();level=context.createGain();
+ bed.buffer=roundBuffer;bed.loop=true;
+ bed.connect(level).connect(context.destination);
+ level.gain.value=0;
+ level.gain.setTargetAtTime(left<=5 ? .14:.31,context.currentTime,.08);
+ bed.start(0,elapsed%roundBuffer.duration)
+}
+function silenceRound(){
+ clearTimeout(finishVoice);
+ if(bed){bed.stop();bed.disconnect();bed=null}
+ for(const horn of horns){horn.stop();horn.disconnect()}
+ horns.clear()
+}
+function buzzer(){
+ if(!sound||!context||document.hidden)return;
+ const t=context.currentTime;
+ for(const hz of [158,207]){
+  const horn=context.createOscillator(),gain=context.createGain();
+  horn.type='sawtooth';horn.frequency.value=hz;
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(.095,t+.012);
+  gain.gain.setValueAtTime(.095,t+.5);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.64);
+  horn.connect(gain).connect(context.destination);
+  horns.add(horn);horn.onended=()=>horns.delete(horn);
+  horn.start(t);horn.stop(t+.65)
+ }
+}
 let remaining=0,end=0,interval,phase='ready',stamp=0,lastSecond=0;
 const begin=$('begin'),watch=$('watch'),resetButton=$('resetRound');
 function paintBoard(){
@@ -121,7 +165,7 @@ function display(){
  watch.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
 }
 function stop(){
- stamp++;clearInterval(interval);end=0;hush()
+ silenceRound();stamp++;clearInterval(interval);end=0;hush()
 }
 function screen(next){
  phase=next;
@@ -143,9 +187,10 @@ function reset(){
  stop();stopCall();remaining=tasks[previous][2]*1000;lastSecond=0;
  screen('ready');display()
 }
-function finish(){
+function finish(expired=false){
  stop();screen('finished');$('verdict').textContent='Who won? Adults or Kids?';
- if(mic&&track)say('finish');else tick(970,.7);
+ if(expired)buzzer();
+ finishVoice=setTimeout(()=>{if(phase==='finished')say('finish')},expired?680:0);
  dialog.scrollTop=0
 }
 function update(){
@@ -156,16 +201,20 @@ function update(){
    if(n!==lastSecond){lastSecond=n;watch.textContent=n;say(words[n]);if(!mic||!track)tick(540,.12)}
    return
   }
-  end=now+remaining;screen('running');lastSecond=0;
+  end=now+remaining;screen('running');playRound();lastSecond=0;
   watch.textContent='GO!';say('go');if(!mic||!track)tick(1050,.36)
  }
  if(phase!=='running')return;
  remaining=Math.max(0,end-now);
- if(!remaining)return finish();
+ if(!remaining)return finish(true);
  const s=Math.ceil(remaining/1000);
  if(s!==lastSecond){
   lastSecond=s;
-  if(s<=5){say(words[s]);if(!mic||!track)tick(650,.13)}
+  if(s<=5){
+   if(bed)level.gain.setTargetAtTime(.14,context.currentTime,.035);
+   say(words[s])
+  }
+  tick(s<=5?1550:1060,s<=5 ? .115:.067)
  }
  if(watch.textContent!=='GO!'||remaining<=tasks[previous][2]*1000-780)display()
 }
@@ -174,7 +223,7 @@ function pause(){
  stop();screen('paused');display()
 }
 begin.onclick=async()=>{
- unlock();stopCall();
+ unlock();prepareRound();stopCall();
  if(phase==='running')return pause();
  if(phase!=='paused'&&phase!=='ready')return;
  const resume=phase==='paused',id=++stamp;
@@ -184,6 +233,7 @@ begin.onclick=async()=>{
  lastSecond=resume?Math.ceil(remaining/1000):0;
  end=performance.now()+(resume?remaining:3000);
  if(!resume)measure('wheel_timer_start');screen(resume?'running':'lead');dialog.scrollTop=0;
+ if(resume)playRound();
  interval=setInterval(update,32);update()
 };
 const results={a:'Adults win! +1',k:'Kids win! +1',t:'A tie! No points this round.',b:'Team win! +1 each'};
@@ -214,6 +264,7 @@ $('exitPick').onclick=()=>dialog.close();
 dialog.onclose=()=>{stopCall();stop()};
 $('again').onclick=()=>{stopCall();stop();dialog.close();spin()};
 function suspend(){
+ silenceRound();
  if(!dialog.open)return;
  if(phase==='running')pause();
  else if(['lead','arming'].includes(phase))reset();
